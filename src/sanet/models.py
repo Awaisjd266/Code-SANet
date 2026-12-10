@@ -4,7 +4,10 @@ Dense bounded refinement replaces unavailable original SparseConv code; this is
 an equation-guided reconstruction, not a bitwise reproduction of the paper.
 """
 
+import hashlib
 import math
+from pathlib import Path
+from urllib.parse import urlsplit
 
 import torch
 from torch import nn
@@ -47,6 +50,39 @@ class CameraEncoder(nn.Module):
         for level in reversed(levels[:-1]):
             p = level + F.interpolate(p, level.shape[-2:], mode="nearest")
         return self.smooth(p)
+
+
+def initialize_backbone(encoder, mode="random"):
+    """Explicit training-only initialization. Checkpoint loading never calls this."""
+    if mode == "random":
+        return {"mode": "random"}
+    if mode != "imagenet1k_v1" or encoder.tiny:
+        raise ValueError("imagenet1k_v1 initialization requires the ResNet34 backbone")
+    from torchvision.models import ResNet34_Weights, resnet34
+
+    weights = ResNet34_Weights.IMAGENET1K_V1
+    with torch.random.fork_rng(devices=[]):
+        pretrained = resnet34(weights=weights, progress=True)
+    stem = nn.Sequential(
+        pretrained.conv1, pretrained.bn1, pretrained.relu, pretrained.maxpool, pretrained.layer1
+    )
+    encoder.stem.load_state_dict(stem.state_dict())
+    for destination, source in zip(
+        encoder.stages, [pretrained.layer2, pretrained.layer3, pretrained.layer4]
+    ):
+        destination.load_state_dict(source.state_dict())
+    path = Path(torch.hub.get_dir()) / "checkpoints" / Path(urlsplit(weights.url).path).name
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return dict(
+        mode=mode,
+        weights="ResNet34_Weights.IMAGENET1K_V1",
+        source_url=weights.url,
+        sha256=digest.hexdigest(),
+        bytes=path.stat().st_size,
+    )
 
 
 class AMPM(nn.Module):

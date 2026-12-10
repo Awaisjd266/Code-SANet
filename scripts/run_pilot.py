@@ -27,17 +27,26 @@ MATRIX = {
 }
 
 
-def experiment_config(project, name):
-    cfg = load_config(project / "configs/culane_pilot.yaml")
+def experiment_config(project, name, recipe="basic"):
+    filename = "culane_balanced.yaml" if recipe == "balanced" else "culane_pilot.yaml"
+    cfg = load_config(project / "configs" / filename)
     seed, ampm, era = MATRIX[name]
     cfg["seed"] = seed
     cfg["model"].update(use_ampm=ampm, use_era=era)
     return cfg
 
 
-def run_one(project, name):
-    cfg = experiment_config(project, name)
-    run = project.parent / "runs/culane-pilot" / name
+def pilot_root(project, recipe):
+    return (
+        project.parent
+        / "runs"
+        / ("culane-pilot-balanced" if recipe == "balanced" else "culane-pilot")
+    )
+
+
+def run_one(project, name, recipe):
+    cfg = experiment_config(project, name, recipe)
+    run = pilot_root(project, recipe) / name
     if (run / "summary.json").exists():
         _, payload = load_checkpoint(run / "last.pt")
         if payload["config"]["model"] != cfg["model"] or payload["config"]["seed"] != cfg["seed"]:
@@ -48,6 +57,9 @@ def run_one(project, name):
             project.parent / "data/culane-pilot/manifest.jsonl"
         ):
             raise ValueError("Existing pilot used a different manifest")
+        for key in ["training", "loss", "image_size", "segmentation_width", "metric_3d"]:
+            if payload["config"].get(key) != cfg.get(key):
+                raise ValueError(f"Existing pilot {key} differs; never reinterpret completed runs")
         print(f"Preserving existing run {name}", flush=True)
     else:
         checkpoint = run / "last.pt"
@@ -68,8 +80,8 @@ def run_one(project, name):
     print(json.dumps(dict(run=name, validation=evaluation)), flush=True)
 
 
-def select_and_test(project):
-    root = project.parent / "runs/culane-pilot"
+def select_and_test(project, recipe):
+    root = pilot_root(project, recipe)
     # Deliberately exclude ablations from seed selection; test only after all runs finish.
     candidates = []
     for name in MATRIX:
@@ -91,7 +103,7 @@ def select_and_test(project):
         print("Preserving the existing one-time held-out test", flush=True)
         return
     checkpoint = root / name / "best.pt"
-    cfg = experiment_config(project, name)
+    cfg = experiment_config(project, name, recipe)
     model, payload = load_checkpoint(checkpoint)
     loader, digest, _ = get_data(cfg, "test")
     result = evaluate_loader(model, loader, cfg, device_for(cfg["device"]))
@@ -122,17 +134,19 @@ def select_and_test(project):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", choices=list(MATRIX))
+    parser.add_argument("--recipe", choices=["basic", "balanced"], default="basic")
+    parser.add_argument("--skip-test", action="store_true")
     parser.add_argument("--max-minutes", type=float, default=20)
     args = parser.parse_args()
     project = Path(__file__).resolve().parents[1]
     if args.only:
-        run_one(project, args.only)
+        run_one(project, args.only, args.recipe)
         return
     if not 0 < args.max_minutes <= 20:
         raise ValueError(
             "The pilot orchestration budget must be greater than zero and at most 20 minutes"
         )
-    root = project.parent / "runs/culane-pilot"
+    root = pilot_root(project, args.recipe)
     root.mkdir(parents=True, exist_ok=True)
     deadline = time.monotonic() + args.max_minutes * 60
     env = os.environ.copy()
@@ -143,10 +157,13 @@ def main():
     )
     records = []
     for name in MATRIX:
-        command = [sys.executable, "scripts/run_pilot.py", "--only", name]
+        command = [sys.executable, "scripts/run_pilot.py", "--recipe", args.recipe, "--only", name]
         began = datetime.now(timezone.utc).isoformat()
         log_path = root / f"{name}.log"
-        print(f"Starting {name}; five epochs, fixed development split", flush=True)
+        epochs = experiment_config(project, name, args.recipe)["training"]["epochs"]
+        print(
+            f"Starting {args.recipe}/{name}; {epochs} epochs, fixed development split", flush=True
+        )
         with log_path.open("a", encoding="utf-8") as stream:
             process = subprocess.Popen(
                 command, cwd=project, env=env, stdout=stream, stderr=subprocess.STDOUT, text=True
@@ -159,7 +176,7 @@ def main():
                 code = 124
         row = dict(
             experiment=name,
-            argv=["scripts/run_pilot.py", "--only", name],
+            argv=command[1:],
             started_utc=began,
             finished_utc=datetime.now(timezone.utc).isoformat(),
             returncode=code,
@@ -172,7 +189,8 @@ def main():
         print(log_path.read_text(encoding="utf-8")[-3500:], flush=True)
         if code:
             raise SystemExit(code)
-    select_and_test(project)
+    if not args.skip_test:
+        select_and_test(project, args.recipe)
 
 
 if __name__ == "__main__":

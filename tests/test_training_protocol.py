@@ -116,3 +116,38 @@ def test_2d_checkpoint_cannot_enable_untrained_3d(fixture_data, model_cfg, tmp_p
     )
     with pytest.raises(ValueError, match="2D only"):
         predictor.image(Image.open(root / records[0]["image"]), calibration=calibration)
+
+
+def test_foreground_weight_strengthens_positive_gradients():
+    labels = torch.zeros(1, 1, 4, 4)
+    labels[:, :, 1, 1] = 1
+    target = dict(
+        seg=labels,
+        seg_valid=torch.ones_like(labels, dtype=torch.bool),
+        image_instance=labels.long(),
+    )
+    gradients = []
+    for weight in [1.0, 20.0]:
+        logits = torch.full_like(labels, -3.0, requires_grad=True)
+        pred = dict(seg=logits, image_emb=torch.zeros(1, 4, 4, 4, requires_grad=True))
+        loss, _ = compute_loss(
+            pred, target, dict(image_resolution="input", seg_positive_weight=weight)
+        )
+        loss.backward()
+        gradients.append(logits.grad.clone())
+    assert gradients[1][0, 0, 1, 1].abs() > 5 * gradients[0][0, 0, 1, 1].abs()
+    torch.testing.assert_close(gradients[1][0, 0, 0, 0], gradients[0][0, 0, 0, 0])
+
+
+def test_pretrained_checkpoint_reload_is_offline(model_cfg, tmp_path, monkeypatch):
+    cfg = dict(model_cfg, backbone="resnet34", initialization="imagenet1k_v1")
+    model = SANet(cfg)
+    path = tmp_path / "pretrained_backbone.pt"
+    torch.save(dict(format_version=1, config={"model": cfg}, model=model.state_dict()), path)
+
+    def no_network(*args, **kwargs):
+        raise AssertionError("Checkpoint reload must not download pretrained weights")
+
+    monkeypatch.setattr(torch.hub, "load_state_dict_from_url", no_network)
+    restored, _ = engine.load_checkpoint(path)
+    torch.testing.assert_close(restored.encoder.stem[0].weight, model.encoder.stem[0].weight)

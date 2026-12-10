@@ -20,7 +20,7 @@ from sanet.config import resolve
 from sanet.data import LaneDataset, collate, file_hash, read_manifest, validate
 from sanet.losses import compute_loss, image_supervision
 from sanet.metrics import pixel_counts, precision_recall_f1
-from sanet.models import SANet
+from sanet.models import SANet, initialize_backbone
 
 
 def doctor():
@@ -199,6 +199,11 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
     val_loader, _, _ = get_data(cfg, "val")
     start, best, steps, bad_epochs = 0, -1.0, 0, 0
     model = SANet(cfg["model"]).to(device)
+    initialization = (
+        None
+        if resume
+        else initialize_backbone(model.encoder, cfg["model"].get("initialization", "random"))
+    )
     settings = cfg["training"]
     optimizer = torch.optim.AdamW(
         model.parameters(),
@@ -222,6 +227,7 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
     if resume:
         model, previous = load_checkpoint(resume, device)
+        initialization = previous.get("initialization", {"mode": "random"})
         if previous["manifest_sha256"] != manifest_hash:
             raise ValueError("Resume rejected: dataset manifest changed")
         if previous["config"]["model"] != cfg["model"]:
@@ -287,6 +293,7 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
         synthetic=all(r["metadata"].get("synthetic", False) for r in train_loader.dataset.records),
         official_lane_metrics="Not run",
         requested_epochs=epochs,
+        initialization=initialization,
     )
     (run_dir / "provenance.json").write_text(json.dumps(provenance, indent=2), encoding="utf-8")
     writer = SummaryWriter(str(run_dir / "tensorboard"))
@@ -364,6 +371,7 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
                 cuda_rng=torch.cuda.get_rng_state_all() if device.type == "cuda" else [],
                 synthetic=provenance["synthetic"],
                 smoke=smoke,
+                initialization=initialization,
             )
             save_checkpoint(run_dir / "last.pt", payload)
             if improved:

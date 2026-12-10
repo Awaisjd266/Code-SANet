@@ -72,8 +72,14 @@ def image_supervision(pred, target, cfg):
 
 def compute_loss(pred, target, cfg, depth_bins=None):
     logits, seg, seg_valid, image_embedding, image_ids = image_supervision(pred, target, cfg)
+    positive_weight = float(cfg.get("seg_positive_weight", 1.0))
+    if not 0 < positive_weight <= 100:
+        raise ValueError("seg_positive_weight must be in (0,100]")
     seg_bce = masked_mean(
-        F.binary_cross_entropy_with_logits(logits, seg, reduction="none"), seg_valid
+        F.binary_cross_entropy_with_logits(
+            logits, seg, reduction="none", pos_weight=logits.new_tensor(positive_weight)
+        ),
+        seg_valid,
     )
     p = logits.float().sigmoid()
     valid_float = seg_valid.float()
