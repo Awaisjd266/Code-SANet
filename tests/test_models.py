@@ -136,6 +136,19 @@ def test_one_batch_overfit(fixture_data, model_cfg):
     assert recorded[-1] < recorded[0] * 0.8
 
 
+def test_mixed_precision_3d_scatter(fixture_data, model_cfg):
+    _, _, _, batch = fixture_data
+    model = SANet(model_cfg)
+    with torch.autocast("cpu", dtype=torch.bfloat16):
+        pred = model(
+            batch["image"], batch["K"], batch["transform"], batch["points"], metric_3d=True
+        )
+        loss, _ = compute_loss(pred, batch["target"], {}, model.sfm.bins)
+    assert torch.isfinite(loss)
+    loss.backward()
+    assert all(torch.isfinite(p.grad).all() for p in model.parameters() if p.grad is not None)
+
+
 def test_resnet34_fpn_cpu(model_cfg):
     model_cfg["backbone"] = "resnet34"
     model = SANet(model_cfg).eval()

@@ -88,6 +88,10 @@ def resize_intrinsics(k, original_hw, target_hw):
 
 def scatter_mean(features, indices, weights, count):
     """Normalized weighted scatter, retaining gradients to features and weights."""
+    # Autocast point-MLP features may be half precision while geometric weights
+    # remain float32. Accumulate both in float32 for compatible/stable index_add.
+    dtype = torch.float32 if features.dtype in (torch.float16, torch.bfloat16) else features.dtype
+    features, weights = features.to(dtype), weights.to(dtype)
     out = features.new_zeros(count, features.shape[-1])
     mass = weights.new_zeros(count)
     out.index_add_(0, indices, features * weights[:, None])

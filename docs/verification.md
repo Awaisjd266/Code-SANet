@@ -1,6 +1,6 @@
 # Executed verification
 
-CPU tests: **47 passed, 1 skipped** (13.19 s). Skipped check: optional CUDA parity; CPU-only PyTorch build.
+CPU tests: **48 passed, 1 skipped** (13.49 s). Skipped check: optional CUDA parity; CPU-only PyTorch build.
 
 Clean-environment packaged smoke: **Passed**.
 

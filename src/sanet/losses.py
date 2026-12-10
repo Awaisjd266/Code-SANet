@@ -11,6 +11,8 @@ def masked_mean(values, valid):
 
 
 def embedding_loss(embedding, instances, valid, margin_pull=0.5, margin_push=1.5):
+    # Pairwise distances are unsupported in CPU bfloat16 and sensitive in fp16.
+    embedding = embedding.float()
     loss = embedding.sum() * 0
     items = 0
     for features, labels, mask in zip(embedding, instances[:, 0], valid[:, 0]):
@@ -43,7 +45,7 @@ def compute_loss(pred, target, cfg, depth_bins=None):
     seg_bce = masked_mean(
         F.binary_cross_entropy_with_logits(pred["seg"], seg, reduction="none"), seg_valid
     )
-    p = pred["seg"].sigmoid()
+    p = pred["seg"].float().sigmoid()
     valid_float = seg_valid.float()
     intersection = (p * seg * valid_float).sum()
     dice = 1 - (2 * intersection + 1) / ((p + seg) * valid_float).sum().add(1)
@@ -52,7 +54,7 @@ def compute_loss(pred, target, cfg, depth_bins=None):
         "seg": seg_bce + dice,
         "emb2d": embedding_loss(pred["image_emb"], image_ids, seg_valid),
     }
-    zero = pred["seg"].sum() * 0
+    zero = pred["seg"].float().sum() * 0
     for key in ["occ", "emb", "off", "z", "depth"]:
         components[key] = zero
     if "occ" in pred:
