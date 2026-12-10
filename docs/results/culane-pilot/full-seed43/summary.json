@@ -1,0 +1,10 @@
+{
+  "run_dir": "full-seed43",
+  "completed_epochs": 10,
+  "optimizer_steps": 160,
+  "requested_epochs": 10,
+  "best_validation_pixel_f1": 0.2411603974932369,
+  "official_lane_metrics": "Not run",
+  "synthetic": false,
+  "smoke": false
+}

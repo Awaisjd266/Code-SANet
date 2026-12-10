@@ -92,6 +92,9 @@ def main():
     lines = [
         "# Executed verification",
         "",
+        "This records the initial acceptance snapshot. See the [continued real-image pilot](development_pilot.md) "
+        "for later checks and development experiments.",
+        "",
         f"CPU tests: **{match[1]} passed, {match[2]} skipped** ({match[3]} s). "
         "Skipped check: optional CUDA parity; CPU-only PyTorch build.",
         "",

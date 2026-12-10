@@ -9,7 +9,8 @@ from pathlib import Path
 def main():
     root = Path(__file__).resolve().parents[1]
     output = subprocess.check_output(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=root, text=True)
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=root, text=True
+    )
     files = [root / p for p in output.splitlines()]
     problems = []
     for path in files:
@@ -19,8 +20,17 @@ def main():
         if path.stat().st_size > 2 * 1024 * 1024:
             problems.append(f"Unexpected large file: {relative}")
         if path.suffix.lower() in [".jpg", ".png"]:
-            permitted = (path.name.startswith("synthetic-") or path.name == "curves.png"
-                         or path.name in ["application.jpg", "application-results.jpg"])
+            permitted = (
+                path.name.startswith("synthetic-")
+                or path.name == "curves.png"
+                or path.name
+                in [
+                    "application.jpg",
+                    "application-results.jpg",
+                    "application-pilot.jpg",
+                    "comparison.png",
+                ]
+            )
             if not permitted:
                 problems.append(f"Review image provenance: {relative}")
             continue

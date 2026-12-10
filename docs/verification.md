@@ -1,5 +1,8 @@
 # Executed verification
 
+This records the initial acceptance snapshot. See the [continued real-image pilot](development_pilot.md)
+for the latest implementation checks and measured development experiments.
+
 CPU tests: **48 passed, 1 skipped** (13.49 s). Skipped check: optional CUDA parity; CPU-only PyTorch build.
 
 Clean-environment packaged smoke: **Passed**.

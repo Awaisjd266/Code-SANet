@@ -14,7 +14,17 @@ from sanet.inference import Predictor, infer_file
 st.set_page_config(page_title="SA-Net lane perception", layout="wide")
 st.title("SA-Net lane perception")
 st.caption("Offline research and recorded-data evaluation. Predictions do not control a vehicle.")
-checkpoint = st.sidebar.text_input("Local checkpoint", "../runs/synthetic-smoke/best.pt")
+default_checkpoint = "../runs/synthetic-smoke/best.pt"
+selection_path = Path("../runs/culane-pilot-balanced/selected.json")
+if selection_path.is_file():
+    try:
+        selected = json.loads(selection_path.read_text(encoding="utf-8"))
+        candidate = selection_path.parent / selected["checkpoint"]
+        if candidate.is_file():
+            default_checkpoint = str(candidate)
+    except (OSError, ValueError, KeyError):
+        st.sidebar.warning("Could not read the local development-checkpoint selection")
+checkpoint = st.sidebar.text_input("Local checkpoint", default_checkpoint)
 device = st.sidebar.selectbox("Device", ["cpu", "cuda"])
 threshold = st.sidebar.slider("Confidence threshold", 0.05, 0.95, 0.5, 0.05)
 uploaded = st.file_uploader("Recorded image or video", type=["png", "jpg", "jpeg", "mp4", "avi"])
@@ -32,6 +42,14 @@ if st.button("Run offline inference", type="primary"):
     try:
         path = Path(checkpoint)
         predictor = load_predictor(str(path.resolve()), device, path.stat().st_mtime_ns)
+        task_label = (
+            "Calibrated 3D and image lanes"
+            if predictor.cfg.get("metric_3d")
+            else "Image lanes only"
+        )
+        st.caption(
+            f"{task_label}; completed checkpoint epoch {predictor.payload.get('epoch', -1) + 1}. Research validation is incomplete."
+        )
         calibration = json.loads(calibration_file.getvalue()) if calibration_file else None
         points = (
             np.load(io.BytesIO(cloud_file.getvalue()), allow_pickle=False) if cloud_file else None

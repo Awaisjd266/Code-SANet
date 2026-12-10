@@ -20,6 +20,7 @@ smoke checkpoints are unvalidated for real roads.
 - [Training and resume](#training-and-resume)
 - [Evaluation and benchmarking](#evaluation-and-benchmarking)
 - [Measured results and figures](#measured-results-and-figures)
+- [Real-image development pilot](#real-image-development-pilot)
 - [Offline application and exports](#offline-application-and-exports)
 - [Tests, troubleshooting and limitations](#tests-troubleshooting-and-limitations)
 - [Citations, license and contributions](#citations-license-and-contributions)
@@ -219,6 +220,36 @@ Synthetic predictions are not reliable lane detections and may be empty or inacc
 ![Synthetic run history](docs/results/synthetic-three-epochs/curves.png)
 
 Recorded synthetic losses and pixel diagnostics; full provenance is in the verification report.
+
+## Real-image development pilot
+
+The [development pilot report](docs/development_pilot.md) records the continuation beyond
+the initial smoke checks. It uses 64 training, 16 validation and 16 held-out images
+from already downloaded official TRAIN data, with sequence separation. These are
+custom development splits, not the official CULane validation/test partitions.
+
+The new `loss.image_resolution: input` mode upsamples predictions to the labeled image
+instead of shrinking thin lane targets away. Historical configurations retain the
+legacy feature-resolution protocol. New pixel metrics are labeled with their
+resolution, target width and threshold and must not be compared directly with old smoke scores.
+
+`configs/culane_balanced.yaml` uses explicit ImageNet-1K V1 ResNet34 initialization,
+foreground BCE weight 20, 96×256 images and ten epochs. The initial random/unweighted
+trial is preserved as a failed/partial development experiment. Generic pretrained
+weights are fetched only by explicit training initialization, cached under R1, and
+recorded by URL/SHA256; loading a complete checkpoint remains offline.
+
+```powershell
+python scripts/prepare_local_pilot.py
+python scripts/run_pilot.py --recipe balanced --max-minutes 20
+python scripts/pilot_report.py
+```
+
+The fixed matrix contains three full-model seeds and matched seed-42 image-path
+ablations. The held-out development test is opened once after validation-only checkpoint
+selection, with threshold 0.5 fixed. The app selects that local checkpoint when present
+and labels it image-only and unvalidated for real roads. Official lane scoring and
+calibrated real 3D training remain separate unfinished work.
 
 ## Offline application and exports
 

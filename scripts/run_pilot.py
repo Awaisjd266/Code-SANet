@@ -1,4 +1,4 @@
-"""Bounded five-epoch real-image development runs; never an official benchmark.
+"""Bounded real-image development runs; never an official benchmark.
 
 No network access. Fixed split/config/threshold; evaluate the held-out test once,
 after selecting a full-model checkpoint using validation only.

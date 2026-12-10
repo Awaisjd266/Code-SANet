@@ -75,3 +75,30 @@ model latency excludes preprocessing/decoding and states its exact shape/hardwar
 The implementation deliberately omits multi-view cameras, hard expert skipping, temporal
 fusion, a category prediction head, native sparse convolution and vehicle actuation.
 These require further research or integration rather than undisclosed substitutes.
+
+## Continued development protocol
+
+`configs/culane_balanced.yaml` switches only the new experiment to input-resolution
+image supervision and fixed foreground BCE weight 20. The historical default remains
+`feature`; metrics produced under the two resolutions are incompatible. Evaluation
+records include resolution, image dimensions, raster width, threshold and aggregation.
+These remain pixel diagnostics rather than official CULane lane matching.
+
+Explicit `model.initialization: imagenet1k_v1` initializes the ResNet34 stem/stages
+from torchvision's ImageNet-1K V1 weights only when starting new training. Constructors
+and checkpoint reloads use `weights=None`; an existing checkpoint never needs a network
+fetch. Initial weight URL, full SHA256 and byte size are stored in run provenance.
+This changes the training recipe and is not a recovered manuscript setting.
+
+The new pilot compares three full-model seeds and single-seed matched AMPM/ERA image
+ablations with the same initialization, data and epoch budget. It does not exercise SFM
+or measure real 3D/fusion behavior. One validation-selected full-model checkpoint is
+evaluated once on a custom sequence-held-out set at the fixed 0.5 threshold. PR curves
+use validation only and do not adjust the held-out operating point.
+
+Run creation now rejects existing artifacts before writing metadata. Resume rejects
+changed objectives, batch/schedule settings, input size, seed, smoke mode, manifest,
+architecture or inconsistent history/checkpoint counters. An exact epoch-boundary
+resume regression compares all final model tensors with uninterrupted training.
+An interrupted epoch restarts from its last complete checkpoint; if interruption falls
+between history and checkpoint writes, the mismatch is reported for manual inspection.

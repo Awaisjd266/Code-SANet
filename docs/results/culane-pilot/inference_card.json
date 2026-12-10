@@ -1,0 +1,11 @@
+{
+  "checkpoint": "../runs/culane-pilot-balanced/full-seed42/best.pt",
+  "checkpoint_sha256": "6c4e02a17077db2545eb7f29d7087e810d86291509ba3ed67dd8f53671628454",
+  "input_size": [
+    96,
+    256
+  ],
+  "task": "2D only",
+  "threshold": 0.5,
+  "validation_status": "development only"
+}

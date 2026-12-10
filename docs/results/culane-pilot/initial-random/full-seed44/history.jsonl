@@ -1,0 +1,1 @@
+{"epoch": 1, "steps": 16, "train_loss": 2.618721581995487, "val_loss": 1.8949943780899048, "lr": 3.75e-05, "seconds": 9.46210579999024, "val_pixel_tp": 21, "val_pixel_fp": 986, "val_pixel_fn": 10708, "val_pixel_precision": 0.020854021847070508, "val_pixel_recall": 0.0019573119582440117, "val_pixel_f1": 0.0035787321063394683}
