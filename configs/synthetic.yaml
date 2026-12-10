@@ -1,0 +1,35 @@
+seed: 42
+device: cpu
+cpu_threads: 2
+metric_3d: true
+image_size: [64, 160]
+runs: ../runs
+data:
+  format: synthetic
+  root: ../data/synthetic
+  manifest: ../data/synthetic/manifest.jsonl
+model:
+  variant: plusplus
+  backbone: tiny
+  width: 16
+  depth_bins: 8
+  depth_min: 3.0
+  depth_max: 24.0
+  depth_topk: 2
+  candidate_budget: 256
+  min_candidates: 32
+  modality_dropout: 0.1
+  bev: {x_min: 0.0, x_max: 24.0, y_min: -4.0, y_max: 4.0, resolution: 1.0}
+training:
+  epochs: 3
+  batch_size: 2
+  accumulation: 1
+  lr: 0.001
+  weight_decay: 0.0001
+  warmup_steps: 1
+  clip_grad: 5.0
+  patience: 10
+loss:
+  regression: smooth_l1
+  uncertainty: false
+  weights: {occ: 1.0, emb: 1.0, emb2d: 1.0, off: 1.0, z: 1.0, seg: 1.0, depth: 0.2}

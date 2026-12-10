@@ -1,0 +1,30 @@
+# Real-data integration experiment on a bounded, non-representative CULane subset.
+# Never compare these diagnostics with official lane F1.
+seed: 42
+device: cpu
+cpu_threads: 2
+metric_3d: false
+image_size: [64, 160]
+runs: ../runs
+data:
+  format: manifest
+  root: ../data/culane-subset
+  manifest: ../data/culane-subset/manifest.jsonl
+model:
+  variant: plusplus
+  backbone: resnet34
+  width: 16
+  depth_bins: 8
+  depth_topk: 2
+  candidate_budget: 256
+  min_candidates: 32
+training:
+  epochs: 1
+  batch_size: 2
+  accumulation: 1
+  lr: 0.0003
+  weight_decay: 0.0001
+  warmup_steps: 0
+  clip_grad: 5.0
+loss:
+  weights: {seg: 1.0, emb2d: 1.0}

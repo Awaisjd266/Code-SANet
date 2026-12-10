@@ -1,0 +1,34 @@
+# Proposed initial experiment; these are not manuscript-recovered settings.
+seed: 42
+device: cpu
+cpu_threads: 2
+metric_3d: false
+image_size: [320, 800]
+runs: ../runs
+data:
+  format: culane
+  root: ../data/culane
+  manifest: ../data/culane/manifest.jsonl
+  lists: {train: list/train.txt, val: list/val.txt, test: list/test.txt}
+model:
+  variant: plusplus
+  backbone: resnet34
+  width: 128
+  depth_bins: 24
+  depth_topk: 2
+  candidate_budget: 2048
+  min_candidates: 64
+  modality_dropout: 0.1
+training:
+  epochs: 50
+  batch_size: 2
+  accumulation: 8
+  lr: 0.0003
+  weight_decay: 0.0001
+  warmup_steps: 100
+  clip_grad: 5.0
+  patience: 10
+  amp: true
+loss:
+  regression: smooth_l1
+  weights: {occ: 1.0, emb: 1.0, emb2d: 1.0, off: 1.0, z: 1.0, seg: 1.0, depth: 0.2}
