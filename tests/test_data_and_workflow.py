@@ -139,7 +139,7 @@ def test_checkpoint_and_image_video_integration(fixture_data, tmp_path):
     assert video["frames"] == 2
     assert (tmp_path / "video/annotated.mp4").stat().st_size > 0
     # Completed-budget resume must load successfully and perform no extra steps.
-    resumed = train(cfg, resume=out / "last.pt")
+    resumed = train(cfg, smoke=True, resume=out / "last.pt")
     assert resumed["optimizer_steps"] == 1
     with pytest.raises(ValueError, match="epoch budget"):
         train(cfg, epochs=2, resume=out / "last.pt")

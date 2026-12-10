@@ -139,6 +139,10 @@ class Predictor:
         tensor /= tensor.new_tensor([0.229, 0.224, 0.225])[:, None, None]
         k = transform = None
         if calibration is not None:
+            if not self.cfg.get("metric_3d", False):
+                raise ValueError(
+                    "This checkpoint was trained for 2D only; use a 3D-trained checkpoint for metric reconstruction"
+                )
             if calibration.get("image_size") != [image.height, image.width]:
                 raise ValueError(
                     "Calibration image_size must match the original input [height,width]"
@@ -172,6 +176,10 @@ class Predictor:
         warning = []
         if self.payload.get("synthetic") or self.payload.get("smoke"):
             warning.append("Synthetic/smoke checkpoint: outputs are not validated for real roads")
+        else:
+            warning.append(
+                "Research checkpoint: official lane evaluation and road validation are incomplete"
+            )
         if calibration is None:
             warning.append("Metric 3D disabled: calibration unavailable")
         elif points is None:

@@ -38,21 +38,50 @@ def embedding_loss(embedding, instances, valid, margin_pull=0.5, margin_push=1.5
     return loss / max(items, 1)
 
 
-def compute_loss(pred, target, cfg, depth_bins=None):
+def image_supervision(pred, target, cfg):
+    """Align predictions and labels without silently changing historical protocols.
+
+    New input-resolution supervision retains every labeled lane pixel. The legacy
+    feature protocol remains explicit so old experiments can still be reproduced.
+    """
+    resolution = cfg.get("image_resolution", "feature")
+    if resolution == "input":
+        shape = target["seg"].shape[-2:]
+        logits = F.interpolate(pred["seg"].float(), shape, mode="bilinear", align_corners=False)
+        embedding = F.interpolate(
+            pred["image_emb"].float(), shape, mode="bilinear", align_corners=False
+        )
+        return (
+            logits,
+            target["seg"],
+            target["seg_valid"].bool(),
+            embedding,
+            target["image_instance"],
+        )
+    if resolution != "feature":
+        raise ValueError("image_resolution must be input or feature")
     shape = pred["seg"].shape[-2:]
-    seg = F.interpolate(target["seg"], shape, mode="nearest")
-    seg_valid = F.interpolate(target["seg_valid"].float(), shape, mode="nearest").bool()
-    seg_bce = masked_mean(
-        F.binary_cross_entropy_with_logits(pred["seg"], seg, reduction="none"), seg_valid
+    return (
+        pred["seg"],
+        F.interpolate(target["seg"], shape, mode="nearest"),
+        F.interpolate(target["seg_valid"].float(), shape, mode="nearest").bool(),
+        pred["image_emb"],
+        F.interpolate(target["image_instance"].float(), shape, mode="nearest").long(),
     )
-    p = pred["seg"].float().sigmoid()
+
+
+def compute_loss(pred, target, cfg, depth_bins=None):
+    logits, seg, seg_valid, image_embedding, image_ids = image_supervision(pred, target, cfg)
+    seg_bce = masked_mean(
+        F.binary_cross_entropy_with_logits(logits, seg, reduction="none"), seg_valid
+    )
+    p = logits.float().sigmoid()
     valid_float = seg_valid.float()
     intersection = (p * seg * valid_float).sum()
     dice = 1 - (2 * intersection + 1) / ((p + seg) * valid_float).sum().add(1)
-    image_ids = F.interpolate(target["image_instance"].float(), shape, mode="nearest").long()
     components = {
         "seg": seg_bce + dice,
-        "emb2d": embedding_loss(pred["image_emb"], image_ids, seg_valid),
+        "emb2d": embedding_loss(image_embedding, image_ids, seg_valid),
     }
     zero = pred["seg"].float().sum() * 0
     for key in ["occ", "emb", "off", "z", "depth"]:

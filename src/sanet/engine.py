@@ -13,13 +13,12 @@ from pathlib import Path
 import numpy as np
 import torch
 import yaml
-from torch.nn import functional as F
 from torch.utils.data import DataLoader
 from torch.utils.tensorboard import SummaryWriter
 
 from sanet.config import resolve
 from sanet.data import LaneDataset, collate, file_hash, read_manifest, validate
-from sanet.losses import compute_loss
+from sanet.losses import compute_loss, image_supervision
 from sanet.metrics import pixel_counts, precision_recall_f1
 from sanet.models import SANet
 
@@ -127,17 +126,22 @@ def evaluate_loader(model, loader, cfg, device):
         loss, _ = compute_loss(pred, batch["target"], cfg.get("loss", {}), model.sfm.bins)
         if not torch.isfinite(loss):
             raise FloatingPointError("Non-finite evaluation loss")
-        labels = F.interpolate(batch["target"]["seg"], pred["seg"].shape[-2:], mode="nearest")
-        valid = F.interpolate(
-            batch["target"]["seg_valid"].float(), pred["seg"].shape[-2:], mode="nearest"
-        ).bool()
-        counts += pixel_counts(pred["seg"], labels, valid)
+        logits, labels, valid, _, _ = image_supervision(pred, batch["target"], cfg.get("loss", {}))
+        counts += pixel_counts(logits, labels, valid)
         samples += len(batch["image"])
         loss_sum += float(loss) * len(batch["image"])
     return dict(
         loss=loss_sum / max(samples, 1),
         samples=samples,
         pixel_diagnostic=precision_recall_f1(*counts.tolist()),
+        pixel_protocol=dict(
+            resolution=cfg.get("loss", {}).get("image_resolution", "feature"),
+            image_size=cfg.get("image_size"),
+            threshold=0.5,
+            segmentation_width=cfg.get("segmentation_width", 3),
+            aggregation="micro",
+            official=False,
+        ),
         official_lane_metrics="Not run",
     )
 
@@ -164,11 +168,32 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
     seed_all(cfg["seed"])
     torch.set_num_threads(cfg.get("cpu_threads", 2))
     device = device_for(cfg["device"])
-    epochs = epochs or cfg["training"].get("epochs", 50)
+    epochs = cfg["training"].get("epochs", 50) if epochs is None else epochs
     if epochs < 1:
         raise ValueError("epochs must be positive")
     if smoke:
         epochs = min(epochs, 1)
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    if resume:
+        expected = Path(resume).resolve().parent
+        if run_dir is not None and Path(run_dir).resolve() != expected:
+            raise ValueError("Resume must use the checkpoint's existing run directory")
+        run_dir = expected
+    else:
+        run_dir = Path(run_dir) if run_dir else resolve(cfg, cfg.get("runs", "../runs")) / run_id
+        if any(
+            (run_dir / name).exists()
+            for name in [
+                "history.jsonl",
+                "provenance.json",
+                "resolved_config.yaml",
+                "last.pt",
+                "best.pt",
+            ]
+        ):
+            raise ValueError(
+                "Run directory already contains artifacts; choose a new directory or resume"
+            )
     generator = torch.Generator().manual_seed(cfg["seed"])
     train_loader, manifest_hash, data_report = get_data(cfg, "train", True, generator)
     val_loader, _, _ = get_data(cfg, "val")
@@ -205,6 +230,18 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
             raise ValueError(
                 "Resume must preserve the original planned epoch budget and LR schedule"
             )
+        for key, default in [
+            ("training", {}),
+            ("loss", {}),
+            ("image_size", [320, 800]),
+            ("seed", 42),
+            ("metric_3d", False),
+            ("segmentation_width", 3),
+        ]:
+            if previous["config"].get(key, default) != cfg.get(key, default):
+                raise ValueError(f"Resume rejected: {key} changed")
+        if previous.get("smoke", False) != smoke:
+            raise ValueError("Resume rejected: smoke mode changed")
         optimizer = torch.optim.AdamW(
             model.parameters(),
             lr=settings.get("lr", 3e-4),
@@ -220,9 +257,13 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
         generator.set_state(previous["loader_rng"].cpu())
         if device.type == "cuda" and previous.get("cuda_rng"):
             torch.cuda.set_rng_state_all(previous["cuda_rng"])
-        run_dir = run_dir or Path(resume).parent
-    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    run_dir = Path(run_dir) if run_dir else resolve(cfg, cfg.get("runs", "../runs")) / run_id
+    history = []
+    if (run_dir / "history.jsonl").exists():
+        history = [json.loads(x) for x in (run_dir / "history.jsonl").read_text().splitlines()]
+    if resume and (len(history) != start or (history and history[-1]["steps"] != steps)):
+        raise ValueError(
+            "Resume rejected: history and checkpoint disagree; preserve and inspect run artifacts"
+        )
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "resolved_config.yaml").write_text(yaml.safe_dump(cfg), encoding="utf-8")
     (run_dir / "data_validation.json").write_text(
@@ -248,11 +289,6 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
         requested_epochs=epochs,
     )
     (run_dir / "provenance.json").write_text(json.dumps(provenance, indent=2), encoding="utf-8")
-    history = []
-    if (run_dir / "history.jsonl").exists():
-        history = [json.loads(x) for x in (run_dir / "history.jsonl").read_text().splitlines()]
-        if not resume:
-            raise ValueError("Run directory already has history; select a new directory or resume")
     writer = SummaryWriter(str(run_dir / "tensorboard"))
     try:
         for epoch in range(start, epochs):
