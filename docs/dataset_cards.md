@@ -18,7 +18,8 @@ test. These are source counts, not counts downloaded locally. Its license permit
 non-commercial research/experimentation with attribution and forbids distribution
 of the dataset or modified versions. Consequently CULane overlays are local only.
 The default subset downloader reads at most 64 MiB of one 5035836913-byte official
-training archive, plus the 1.12 MB official split archive. If the prefix lacks official
+training archive, plus the 1.12 MB official split archive and 39894810-byte corrected
+annotation archive (with selective label extraction). If the prefix lacks official
 validation examples, the explicit `--allow-train-holdout` option creates a deterministic
 sequence holdout using only original training data. This subset is nonrepresentative;
 it is unsuitable for official leaderboard comparison or final model selection.

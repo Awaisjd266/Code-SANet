@@ -1,0 +1,37 @@
+{
+  "source_folder": "https://drive.google.com/drive/folders/1mSLgwVTiaUMAb4AVOWwlCD5JcWdrwpvu",
+  "image_archive_id": "1AQjQZwOAkeBTSG_1I9fYn8KBcxBBbYyk",
+  "range": "bytes 0-67108863/5035836913",
+  "downloaded_bytes": 67108864,
+  "archive_prefix_sha256": "a4652e8667418e5d19c25a4e942b0afca711ac19a3a35add3b208c36af4219fe",
+  "corrected_annotations_bytes": 39894810,
+  "corrected_annotations_sha256": "c14287759e1a07b360de3543a2b6c9ed4d74a88e3d534b4fa8334d5be78cd22e",
+  "extracted_files": 423,
+  "selection": {
+    "train": {
+      "official_source_split": "train",
+      "selected": 8,
+      "rule": "SHA256(seed=42, sequence), 80/10/10 buckets"
+    },
+    "val": {
+      "official_source_split": "train",
+      "selected": 8,
+      "rule": "SHA256(seed=42, sequence), 80/10/10 buckets"
+    }
+  },
+  "validation": {
+    "total": 16,
+    "valid_counts": {
+      "train": 8,
+      "val": 8,
+      "test": 0
+    },
+    "excluded": 0,
+    "errors": [],
+    "warnings": [],
+    "ok": true
+  },
+  "custom_sequence_holdout": true,
+  "official_benchmark": false,
+  "redistribution": "prohibited; keep data local"
+}

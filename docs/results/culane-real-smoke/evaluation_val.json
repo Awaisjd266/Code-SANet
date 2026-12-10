@@ -1,0 +1,16 @@
+{
+  "loss": 2.7579872012138367,
+  "samples": 8,
+  "pixel_diagnostic": {
+    "tp": 17,
+    "fp": 723,
+    "fn": 17,
+    "precision": 0.022972972972972974,
+    "recall": 0.5,
+    "f1": 0.04392764857881137
+  },
+  "official_lane_metrics": "Not run",
+  "split": "val",
+  "manifest_sha256": "ae992607c8ff171df617a5bb133ab19b338cb87aaf1354825cf02be7984ceae6",
+  "synthetic": false
+}

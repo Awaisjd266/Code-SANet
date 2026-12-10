@@ -1,0 +1,2 @@
+epoch,steps,train_loss,val_loss,lr,seconds,val_pixel_tp,val_pixel_fp,val_pixel_fn,val_pixel_precision,val_pixel_recall,val_pixel_f1
+1,1,7.7696919441223145,6.88496208190918,0.001,0.7215615000168327,32,1237,7,0.0252167060677699,0.8205128205128205,0.04892966360856269

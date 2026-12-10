@@ -1,5 +1,6 @@
 """Execute local checks/demos and record timestamps, exit codes and exact argv."""
 
+import argparse
 import json
 import os
 import subprocess
@@ -9,6 +10,9 @@ from pathlib import Path
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--real-only", action="store_true")
+    options = parser.parse_args()
     project = Path(__file__).resolve().parents[1]
     workspace = project.parent
     logs = workspace / "runs/verification"
@@ -82,6 +86,8 @@ def main():
         ],
         ["-m", "sanet.cli", "report", "--run-dir", "../runs/synthetic-three-epochs"],
     ]
+    if options.real_only:
+        commands = []
     if (workspace / "data/culane-subset/manifest.jsonl").exists():
         commands += [
             ["-m", "sanet.cli", "prepare", "--config", "configs/culane_smoke.yaml"],
@@ -134,7 +140,8 @@ def main():
             encoding="utf-8",
             errors="replace",
         )
-        log = logs / f"{index:02d}.log"
+        prefix = "real-" if options.real_only else ""
+        log = logs / f"{prefix}{index:02d}.log"
         log.write_text(completed.stdout + completed.stderr, encoding="utf-8")
         row = dict(
             started_utc=started,
@@ -148,7 +155,9 @@ def main():
         with (workspace / "COMMAND_LOG.md").open("a", encoding="utf-8") as stream:
             stream.write(f"\n### {started}\n\n```json\n{json.dumps(row, indent=2)}\n```\n")
         print(completed.stdout[-2500:] + completed.stderr[-1000:], flush=True)
-        (logs / "commands.json").write_text(json.dumps(records, indent=2), encoding="utf-8")
+        (logs / f"{prefix}commands.json").write_text(
+            json.dumps(records, indent=2), encoding="utf-8"
+        )
         if completed.returncode:
             raise SystemExit(completed.returncode)
 

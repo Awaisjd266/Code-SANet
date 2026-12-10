@@ -8,7 +8,8 @@ environment has no CUDA-enabled PyTorch; GPU training/parity is not claimed. Do 
 infer device support from nvidia-smi's driver CUDA maximum. No system packages changed.
 
 All data, caches, local environment and outputs live under the user's resolved Desktop/R1
-after synchronization. Private master instructions and command logs are local to R1,
+after synchronization. The first PyTorch install used the default pip cache; subsequent
+fetches explicitly use R1/cache. Private master instructions and command logs are local to R1,
 outside the public checkout. Commands can be replayed from README and PowerShell scripts.
 `scripts/run_verification.py` records exact executable arguments, UTC timestamps, return
 codes and bounded log references without recording credentials.

@@ -1,0 +1,13 @@
+{
+  "status": "Passed",
+  "isolated_python": true,
+  "packaged_import_from_clean_environment": true,
+  "pip_check": "No broken requirements found.",
+  "checkpoint_reload": true,
+  "image_inference": true,
+  "output_image_size": [
+    160,
+    64
+  ],
+  "python": "3.12.0"
+}

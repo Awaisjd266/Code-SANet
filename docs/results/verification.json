@@ -1,0 +1,201 @@
+{
+  "tests": {
+    "passed": 47,
+    "skipped": 1,
+    "seconds": 13.19
+  },
+  "clean_environment": {
+    "status": "Passed",
+    "isolated_python": true,
+    "packaged_import_from_clean_environment": true,
+    "pip_check": "No broken requirements found.",
+    "checkpoint_reload": true,
+    "image_inference": true,
+    "output_image_size": [
+      160,
+      64
+    ],
+    "python": "3.12.0"
+  },
+  "runs": [
+    {
+      "run": "synthetic-smoke",
+      "summary": {
+        "run_dir": "..\\runs\\synthetic-smoke",
+        "completed_epochs": 1,
+        "optimizer_steps": 1,
+        "requested_epochs": 1,
+        "best_validation_pixel_f1": 0.04892966360856269,
+        "official_lane_metrics": "Not run",
+        "synthetic": true,
+        "smoke": true
+      },
+      "last_epoch": {
+        "epoch": 1,
+        "steps": 1,
+        "train_loss": 7.7696919441223145,
+        "val_loss": 6.88496208190918,
+        "lr": 0.001,
+        "seconds": 0.7215615000168327,
+        "val_pixel_tp": 32,
+        "val_pixel_fp": 1237,
+        "val_pixel_fn": 7,
+        "val_pixel_precision": 0.0252167060677699,
+        "val_pixel_recall": 0.8205128205128205,
+        "val_pixel_f1": 0.04892966360856269
+      },
+      "evaluation": null,
+      "benchmark": null
+    },
+    {
+      "run": "synthetic-three-epochs",
+      "summary": {
+        "run_dir": "..\\runs\\synthetic-three-epochs",
+        "completed_epochs": 3,
+        "optimizer_steps": 6,
+        "requested_epochs": 3,
+        "best_validation_pixel_f1": 0.05752212389380531,
+        "official_lane_metrics": "Not run",
+        "synthetic": true,
+        "smoke": false
+      },
+      "last_epoch": {
+        "epoch": 3,
+        "steps": 6,
+        "train_loss": 5.050158739089966,
+        "val_loss": 5.256565570831299,
+        "lr": 0.00034549150281252633,
+        "seconds": 0.6960882999992464,
+        "val_pixel_tp": 26,
+        "val_pixel_fp": 839,
+        "val_pixel_fn": 13,
+        "val_pixel_precision": 0.03005780346820809,
+        "val_pixel_recall": 0.6666666666666666,
+        "val_pixel_f1": 0.05752212389380531
+      },
+      "evaluation": {
+        "loss": 5.3899712562561035,
+        "samples": 2,
+        "pixel_diagnostic": {
+          "tp": 25,
+          "fp": 867,
+          "fn": 15,
+          "precision": 0.028026905829596414,
+          "recall": 0.625,
+          "f1": 0.0536480686695279
+        },
+        "official_lane_metrics": "Not run",
+        "split": "test",
+        "manifest_sha256": "f3df0148a4c5062edd0c817704113b208006cd688b87dfc30672b80082b775b8",
+        "synthetic": true
+      },
+      "benchmark": {
+        "median_ms": 13.466399992466904,
+        "p95_ms": 16.397725003480442,
+        "fps_from_median": 74.25889625730703,
+        "iterations": 30,
+        "warmup": 5,
+        "input_shape": [
+          1,
+          3,
+          64,
+          160
+        ],
+        "batch_size": 1,
+        "parameters": 39259,
+        "peak_cuda_bytes": null,
+        "cpu_peak_memory": "Not measured",
+        "flops": "Not measured",
+        "includes": "model only; camera-only path; excludes preprocessing and decoding",
+        "environment": {
+          "python": "3.12.0",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+          "physical_ram_bytes": 68458729472,
+          "torch": "2.15.0+cpu",
+          "cuda_build": null,
+          "cuda_available": false,
+          "cpu_threads": 2,
+          "gpu": null,
+          "scope": "offline research only"
+        },
+        "synthetic_checkpoint": true
+      }
+    },
+    {
+      "run": "culane-real-smoke",
+      "summary": {
+        "run_dir": "..\\runs\\culane-real-smoke",
+        "completed_epochs": 1,
+        "optimizer_steps": 1,
+        "requested_epochs": 1,
+        "best_validation_pixel_f1": 0.04392764857881137,
+        "official_lane_metrics": "Not run",
+        "synthetic": false,
+        "smoke": true
+      },
+      "last_epoch": {
+        "epoch": 1,
+        "steps": 1,
+        "train_loss": 3.8480632305145264,
+        "val_loss": 2.7579872012138367,
+        "lr": 0.0003,
+        "seconds": 1.4312397000030614,
+        "val_pixel_tp": 17,
+        "val_pixel_fp": 723,
+        "val_pixel_fn": 17,
+        "val_pixel_precision": 0.022972972972972974,
+        "val_pixel_recall": 0.5,
+        "val_pixel_f1": 0.04392764857881137
+      },
+      "evaluation": {
+        "loss": 2.7579872012138367,
+        "samples": 8,
+        "pixel_diagnostic": {
+          "tp": 17,
+          "fp": 723,
+          "fn": 17,
+          "precision": 0.022972972972972974,
+          "recall": 0.5,
+          "f1": 0.04392764857881137
+        },
+        "official_lane_metrics": "Not run",
+        "split": "val",
+        "manifest_sha256": "ae992607c8ff171df617a5bb133ab19b338cb87aaf1354825cf02be7984ceae6",
+        "synthetic": false
+      },
+      "benchmark": {
+        "median_ms": 88.53460001409985,
+        "p95_ms": 140.50473500392397,
+        "fps_from_median": 11.29501912066855,
+        "iterations": 30,
+        "warmup": 5,
+        "input_shape": [
+          1,
+          3,
+          64,
+          160
+        ],
+        "batch_size": 1,
+        "parameters": 21337851,
+        "peak_cuda_bytes": null,
+        "cpu_peak_memory": "Not measured",
+        "flops": "Not measured",
+        "includes": "model only; camera-only path; excludes preprocessing and decoding",
+        "environment": {
+          "python": "3.12.0",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+          "physical_ram_bytes": 68458729472,
+          "torch": "2.15.0+cpu",
+          "cuda_build": null,
+          "cuda_available": false,
+          "cpu_threads": 2,
+          "gpu": null,
+          "scope": "offline research only"
+        },
+        "synthetic_checkpoint": false
+      }
+    }
+  ]
+}

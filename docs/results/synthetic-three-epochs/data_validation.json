@@ -1,0 +1,12 @@
+{
+  "total": 8,
+  "valid_counts": {
+    "train": 4,
+    "val": 2,
+    "test": 2
+  },
+  "excluded": 0,
+  "errors": [],
+  "warnings": [],
+  "ok": true
+}

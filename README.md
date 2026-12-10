@@ -143,7 +143,8 @@ python scripts/download_culane_subset.py --root ../data/culane-subset --max-mib 
 python -m sanet.cli prepare --config configs/culane_smoke.yaml
 ```
 
-This downloads at most 64 MiB of one official archive plus its small split list. If no
+This downloads at most 64 MiB of one official image archive, its small split list and
+the approximately 38 MiB corrected-annotation archive. If no
 official validation images are in the prefix, it builds a separate sequence holdout
 from original training data and records that fact. It is not a representative benchmark.
 CULane data/overlays stay local because its license forbids dataset redistribution.
@@ -215,6 +216,10 @@ Figures use generated synthetic samples or actual saved run histories. Private p
 figures and licensed real road images are not copied into the public repository.
 Synthetic predictions are not reliable lane detections and may be empty or inaccurate.
 
+![Synthetic run history](docs/results/synthetic-three-epochs/curves.png)
+
+Recorded synthetic losses and pixel diagnostics; full provenance is in the verification report.
+
 ## Offline application and exports
 
 ```powershell
@@ -229,6 +234,10 @@ checkbox uses a local synthetic sample after fixture preparation. The app displa
 latency, lane counts, missing-sensor warnings, annotated image, BEV and interactive 3D
 when calibration is available. It exports JSON/CSV and annotated image/video; video
 frame prediction files are retained under R1/runs/ui-video/frames.
+
+![Actual offline application execution](docs/figures/application-results.jpg)
+
+The screenshot shows an executed synthetic smoke prediction and export controls.
 
 ```powershell
 python -m sanet.cli infer --checkpoint ../runs/synthetic-smoke/best.pt --input ../data/synthetic/synthetic_6.png --output ../runs/demo

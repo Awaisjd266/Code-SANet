@@ -1,0 +1,10 @@
+{
+  "run_dir": "synthetic-three-epochs",
+  "completed_epochs": 3,
+  "optimizer_steps": 6,
+  "requested_epochs": 3,
+  "best_validation_pixel_f1": 0.05752212389380531,
+  "official_lane_metrics": "Not run",
+  "synthetic": true,
+  "smoke": false
+}
