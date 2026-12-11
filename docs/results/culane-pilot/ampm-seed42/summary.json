@@ -1,0 +1,10 @@
+{
+  "run_dir": "ampm-seed42",
+  "completed_epochs": 10,
+  "optimizer_steps": 160,
+  "requested_epochs": 10,
+  "best_validation_pixel_f1": 0.23331562613582352,
+  "official_lane_metrics": "Not run",
+  "synthetic": false,
+  "smoke": false
+}

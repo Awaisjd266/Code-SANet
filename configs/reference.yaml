@@ -1,0 +1,33 @@
+# Equation-guided reconstruction. Original SparseConv and voxel encoder unavailable.
+# CULane is image-only: no invented calibration or LiDAR/3D losses.
+seed: 42
+device: cpu
+cpu_threads: 2
+metric_3d: false
+image_size: [320, 800]
+runs: ../runs
+data:
+  format: culane
+  root: ../data/culane
+  manifest: ../data/culane/manifest.jsonl
+  lists: {train: list/train.txt, val: list/val.txt, test: list/test.txt}
+model:
+  variant: reference
+  backbone: resnet34
+  width: 128
+  depth_bins: 24  # Proposed: unspecified in manuscript.
+  depth_topk: 2   # Proposed: unspecified in manuscript.
+  candidate_budget: 2048
+  min_candidates: 64
+training:
+  epochs: 36
+  batch_size: 2
+  accumulation: 16  # Effective 32, unlike a physical batch of 32 with BatchNorm.
+  lr: 0.0006
+  weight_decay: 0.0001  # Proposed: unspecified in manuscript.
+  warmup_steps: 0
+  clip_grad: 5.0
+  patience: 36
+loss:
+  regression: mse
+  weights: {occ: 2.0, emb: 0.5, emb2d: 0.5, off: 4.0, z: 1.0, seg: 0.5, depth: 0.5}

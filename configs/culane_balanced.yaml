@@ -1,0 +1,37 @@
+# Development recipe chosen from training/validation diagnostics only.
+# Generic ImageNet weights; no pretrained lane detector or official score claim.
+seed: 42
+device: cpu
+cpu_threads: 4
+metric_3d: false
+image_size: [96, 256]
+segmentation_width: 3
+runs: ../runs
+data:
+  format: manifest
+  root: ../data/culane-subset
+  manifest: ../data/culane-pilot/manifest.jsonl
+model:
+  variant: plusplus
+  backbone: resnet34
+  initialization: imagenet1k_v1
+  width: 16
+  depth_bins: 8
+  depth_topk: 2
+  candidate_budget: 256
+  min_candidates: 32
+  use_ampm: true
+  use_era: true
+training:
+  epochs: 10
+  batch_size: 4
+  accumulation: 1
+  lr: 0.0003
+  weight_decay: 0.0001
+  warmup_steps: 8
+  clip_grad: 5.0
+  patience: 10
+loss:
+  image_resolution: input
+  seg_positive_weight: 20.0
+  weights: {seg: 1.0, emb2d: 1.0}

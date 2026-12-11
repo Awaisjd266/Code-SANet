@@ -1,0 +1,10 @@
+{
+  "run_dir": "synthetic-smoke",
+  "completed_epochs": 1,
+  "optimizer_steps": 1,
+  "requested_epochs": 1,
+  "best_validation_pixel_f1": 0.04892966360856269,
+  "official_lane_metrics": "Not run",
+  "synthetic": true,
+  "smoke": true
+}

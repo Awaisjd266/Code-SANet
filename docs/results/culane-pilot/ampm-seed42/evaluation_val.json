@@ -1,0 +1,30 @@
+{
+  "loss": 1.5313439667224884,
+  "samples": 16,
+  "pixel_diagnostic": {
+    "tp": 8345,
+    "fp": 52460,
+    "fn": 2384,
+    "precision": 0.13724200312474302,
+    "recall": 0.7777984900736322,
+    "f1": 0.23331562613582352
+  },
+  "pixel_protocol": {
+    "resolution": "input",
+    "image_size": [
+      96,
+      256
+    ],
+    "threshold": 0.5,
+    "segmentation_width": 3,
+    "aggregation": "micro",
+    "official": false
+  },
+  "official_lane_metrics": "Not run",
+  "split": "val",
+  "manifest_sha256": "0eb75f5215dc214f0264f79efa637bd6ee02d47068ed0bd32fdf5b0048a51389",
+  "seed": 42,
+  "checkpoint_epoch": 9,
+  "synthetic": false,
+  "official_benchmark": false
+}

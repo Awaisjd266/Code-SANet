@@ -1,0 +1,340 @@
+{
+  "runs": [
+    {
+      "run": "full-seed42",
+      "seed": 42,
+      "completed_epochs": 10,
+      "requested_epochs": 10,
+      "optimizer_steps": 160,
+      "checkpoint_epoch": 7,
+      "validation": {
+        "tp": 8205,
+        "fp": 47961,
+        "fn": 2524,
+        "precision": 0.14608481999786346,
+        "recall": 0.7647497436853388,
+        "f1": 0.24530981388743553
+      },
+      "timing": {
+        "median_ms": 38.181599986273795,
+        "p95_ms": 47.3040899974876,
+        "fps_from_median": 26.190625860610815,
+        "iterations": 30,
+        "warmup": 5,
+        "input_shape": [
+          1,
+          3,
+          96,
+          256
+        ],
+        "batch_size": 1,
+        "parameters": 21337851,
+        "peak_cuda_bytes": null,
+        "cpu_peak_memory": "Not measured",
+        "flops": "Not measured",
+        "includes": "model only; camera-only path; excludes preprocessing and decoding",
+        "environment": {
+          "python": "3.12.0",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+          "physical_ram_bytes": 68458729472,
+          "torch": "2.15.0+cpu",
+          "cuda_build": null,
+          "cuda_available": false,
+          "cpu_threads": 4,
+          "gpu": null,
+          "scope": "offline research only"
+        },
+        "synthetic_checkpoint": false
+      },
+      "use_ampm": true,
+      "use_era": true
+    },
+    {
+      "run": "full-seed43",
+      "seed": 43,
+      "completed_epochs": 10,
+      "requested_epochs": 10,
+      "optimizer_steps": 160,
+      "checkpoint_epoch": 9,
+      "validation": {
+        "tp": 8870,
+        "fp": 53962,
+        "fn": 1859,
+        "precision": 0.1411701044053985,
+        "recall": 0.8267312890297325,
+        "f1": 0.2411603974932369
+      },
+      "timing": {
+        "median_ms": 43.93629998958204,
+        "p95_ms": 50.43039499723818,
+        "fps_from_median": 22.76022332870804,
+        "iterations": 30,
+        "warmup": 5,
+        "input_shape": [
+          1,
+          3,
+          96,
+          256
+        ],
+        "batch_size": 1,
+        "parameters": 21337851,
+        "peak_cuda_bytes": null,
+        "cpu_peak_memory": "Not measured",
+        "flops": "Not measured",
+        "includes": "model only; camera-only path; excludes preprocessing and decoding",
+        "environment": {
+          "python": "3.12.0",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+          "physical_ram_bytes": 68458729472,
+          "torch": "2.15.0+cpu",
+          "cuda_build": null,
+          "cuda_available": false,
+          "cpu_threads": 4,
+          "gpu": null,
+          "scope": "offline research only"
+        },
+        "synthetic_checkpoint": false
+      },
+      "use_ampm": true,
+      "use_era": true
+    },
+    {
+      "run": "full-seed44",
+      "seed": 44,
+      "completed_epochs": 10,
+      "requested_epochs": 10,
+      "optimizer_steps": 160,
+      "checkpoint_epoch": 10,
+      "validation": {
+        "tp": 6610,
+        "fp": 39201,
+        "fn": 4119,
+        "precision": 0.1442884896640545,
+        "recall": 0.6160872401901388,
+        "f1": 0.23381676689069686
+      },
+      "timing": {
+        "median_ms": 44.760649994714186,
+        "p95_ms": 56.47300000564428,
+        "fps_from_median": 22.341051797015698,
+        "iterations": 30,
+        "warmup": 5,
+        "input_shape": [
+          1,
+          3,
+          96,
+          256
+        ],
+        "batch_size": 1,
+        "parameters": 21337851,
+        "peak_cuda_bytes": null,
+        "cpu_peak_memory": "Not measured",
+        "flops": "Not measured",
+        "includes": "model only; camera-only path; excludes preprocessing and decoding",
+        "environment": {
+          "python": "3.12.0",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+          "physical_ram_bytes": 68458729472,
+          "torch": "2.15.0+cpu",
+          "cuda_build": null,
+          "cuda_available": false,
+          "cpu_threads": 4,
+          "gpu": null,
+          "scope": "offline research only"
+        },
+        "synthetic_checkpoint": false
+      },
+      "use_ampm": true,
+      "use_era": true
+    },
+    {
+      "run": "baseline-seed42",
+      "seed": 42,
+      "completed_epochs": 10,
+      "requested_epochs": 10,
+      "optimizer_steps": 160,
+      "checkpoint_epoch": 4,
+      "validation": {
+        "tp": 8389,
+        "fp": 59132,
+        "fn": 2340,
+        "precision": 0.12424282815716592,
+        "recall": 0.7818995246528101,
+        "f1": 0.21441533546325878
+      },
+      "timing": {
+        "median_ms": 38.84494998783339,
+        "p95_ms": 48.3882300046389,
+        "fps_from_median": 25.743372055137403,
+        "iterations": 30,
+        "warmup": 5,
+        "input_shape": [
+          1,
+          3,
+          96,
+          256
+        ],
+        "batch_size": 1,
+        "parameters": 21337851,
+        "peak_cuda_bytes": null,
+        "cpu_peak_memory": "Not measured",
+        "flops": "Not measured",
+        "includes": "model only; camera-only path; excludes preprocessing and decoding",
+        "environment": {
+          "python": "3.12.0",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+          "physical_ram_bytes": 68458729472,
+          "torch": "2.15.0+cpu",
+          "cuda_build": null,
+          "cuda_available": false,
+          "cpu_threads": 4,
+          "gpu": null,
+          "scope": "offline research only"
+        },
+        "synthetic_checkpoint": false
+      },
+      "use_ampm": false,
+      "use_era": false
+    },
+    {
+      "run": "ampm-seed42",
+      "seed": 42,
+      "completed_epochs": 10,
+      "requested_epochs": 10,
+      "optimizer_steps": 160,
+      "checkpoint_epoch": 9,
+      "validation": {
+        "tp": 8345,
+        "fp": 52460,
+        "fn": 2384,
+        "precision": 0.13724200312474302,
+        "recall": 0.7777984900736322,
+        "f1": 0.23331562613582352
+      },
+      "timing": {
+        "median_ms": 39.257399999769405,
+        "p95_ms": 51.00876498472644,
+        "fps_from_median": 25.472904471663277,
+        "iterations": 30,
+        "warmup": 5,
+        "input_shape": [
+          1,
+          3,
+          96,
+          256
+        ],
+        "batch_size": 1,
+        "parameters": 21337851,
+        "peak_cuda_bytes": null,
+        "cpu_peak_memory": "Not measured",
+        "flops": "Not measured",
+        "includes": "model only; camera-only path; excludes preprocessing and decoding",
+        "environment": {
+          "python": "3.12.0",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+          "physical_ram_bytes": 68458729472,
+          "torch": "2.15.0+cpu",
+          "cuda_build": null,
+          "cuda_available": false,
+          "cpu_threads": 4,
+          "gpu": null,
+          "scope": "offline research only"
+        },
+        "synthetic_checkpoint": false
+      },
+      "use_ampm": true,
+      "use_era": false
+    }
+  ],
+  "full_validation_f1_mean": 0.24009565942378974,
+  "full_validation_f1_sample_std": 0.005820032876600307,
+  "selection": {
+    "run": "full-seed42",
+    "checkpoint": "full-seed42/best.pt",
+    "checkpoint_sha256": "6c4e02a17077db2545eb7f29d7087e810d86291509ba3ed67dd8f53671628454",
+    "rule": "Maximum validation input-resolution pixel F1 among the three full-model seeds",
+    "held_out_test_evaluations": 1,
+    "evaluation": {
+      "loss": 1.5326676666736603,
+      "samples": 16,
+      "pixel_diagnostic": {
+        "tp": 6633,
+        "fp": 44117,
+        "fn": 2919,
+        "precision": 0.13069950738916256,
+        "recall": 0.6944095477386935,
+        "f1": 0.2199927033929223
+      },
+      "pixel_protocol": {
+        "resolution": "input",
+        "image_size": [
+          96,
+          256
+        ],
+        "threshold": 0.5,
+        "segmentation_width": 3,
+        "aggregation": "micro",
+        "official": false
+      },
+      "official_lane_metrics": "Not run",
+      "split": "test",
+      "manifest_sha256": "0eb75f5215dc214f0264f79efa637bd6ee02d47068ed0bd32fdf5b0048a51389",
+      "seed": 42,
+      "checkpoint_epoch": 7,
+      "synthetic": false,
+      "official_benchmark": false
+    },
+    "official_benchmark": false
+  },
+  "preparation": {
+    "total": 96,
+    "valid_counts": {
+      "train": 64,
+      "val": 16,
+      "test": 16
+    },
+    "excluded": 0,
+    "errors": [],
+    "warnings": [],
+    "ok": true,
+    "available_paired_images": 240,
+    "available_hash_splits": {
+      "val": 29,
+      "train": 195,
+      "test": 16
+    },
+    "selected_sequences": {
+      "train": 64,
+      "val": 16,
+      "test": 14
+    },
+    "split_rule": "SHA256(seed=42, normalized sequence); 80/10/10 buckets",
+    "selection": "hash order of sequences; round-robin frames",
+    "official_benchmark": false,
+    "manifest_sha256": "0eb75f5215dc214f0264f79efa637bd6ee02d47068ed0bd32fdf5b0048a51389"
+  },
+  "tests": {
+    "passed": 56,
+    "skipped": 1,
+    "seconds": 26.32
+  },
+  "clean_environment": {
+    "status": "Passed",
+    "isolated_packaged_import": true,
+    "pretrained_checkpoint_reload_without_download": true,
+    "image_only_inference": true,
+    "warnings_present": true,
+    "pip_check": "No broken requirements found.",
+    "input_size": [
+      64,
+      160
+    ],
+    "checkpoint_kind": "real-image 2D development"
+  },
+  "official_benchmark": false
+}

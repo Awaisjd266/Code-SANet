@@ -1,0 +1,13 @@
+{
+  "completed_epochs": 1,
+  "optimizer_steps": 1,
+  "requested_epochs": 1,
+  "selection_metric": "pixel_f1",
+  "best_validation_score": 0.0,
+  "official_lane_metrics": "Not run",
+  "synthetic": true,
+  "smoke": true,
+  "best_validation_pixel_f1": 0.0,
+  "scope": "synthetic GPU execution smoke; not benchmark training",
+  "source_tree": "uncommitted full-benchmark implementation"
+}

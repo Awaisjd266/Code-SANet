@@ -1,0 +1,68 @@
+{
+  "scope": "Custom development validation from official TRAIN data; not full benchmark",
+  "training_images": 64,
+  "validation_images": 16,
+  "completed_epochs": 10,
+  "test_evaluated": false,
+  "checkpoint_epoch": 10,
+  "threshold": 0.5,
+  "checkpoint_sha256": "0646515db5bdeb26033a08821be72c0752671a62f03df1771d93a2a17fcecefd",
+  "training_source_commit": "76dde943939a24499d6ef043e0bc9bff0e0097ea",
+  "initialization": {
+    "mode": "imagenet1k_v1",
+    "weights": "ResNet34_Weights.IMAGENET1K_V1",
+    "source_url": "https://download.pytorch.org/models/resnet34-b627a593.pth",
+    "sha256": "b627a593bcbe140c234610266fe4f8ae95ea42fc881d091c9b6052e6b1d0590f",
+    "bytes": 87319819
+  },
+  "manifest_sha256": "0eb75f5215dc214f0264f79efa637bd6ee02d47068ed0bd32fdf5b0048a51389",
+  "previous": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 57,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "images": 16,
+    "iou": 0.5,
+    "lane_width": 30,
+    "image_size": [
+      590,
+      1640
+    ],
+    "evaluator": "CULane SCNN native",
+    "executable_sha256": "ca97338bed391763cdb4633e36bd2b5e7f48c4b3c9e161ab3fa9dd678a8e0666",
+    "image_list_sha256": "fb4eb6ba7d0cf824d5481007826e4e62cb4c34f194a894d2925924f8686d9a54",
+    "zero_denominator_policy": "zero",
+    "official_protocol": true,
+    "official_benchmark": false,
+    "split": "custom development validation",
+    "checkpoint_sha256": "6c4e02a17077db2545eb7f29d7087e810d86291509ba3ed67dd8f53671628454",
+    "checkpoint_epoch": 7,
+    "threshold": 0.5
+  },
+  "selected": {
+    "tp": 13,
+    "fp": 2,
+    "fn": 44,
+    "precision": 0.8666666666666667,
+    "recall": 0.22807017543859648,
+    "f1": 0.3611111111111111,
+    "images": 16,
+    "iou": 0.5,
+    "lane_width": 30,
+    "image_size": [
+      590,
+      1640
+    ],
+    "evaluator": "CULane SCNN native",
+    "executable_sha256": "ca97338bed391763cdb4633e36bd2b5e7f48c4b3c9e161ab3fa9dd678a8e0666",
+    "image_list_sha256": "fb4eb6ba7d0cf824d5481007826e4e62cb4c34f194a894d2925924f8686d9a54",
+    "zero_denominator_policy": "zero",
+    "official_protocol": true
+  },
+  "observed_training_images_per_second": 0.45410306742317524,
+  "projected_full_50_epoch_training_days": 113.26764533227238,
+  "timing_scope": "Real development training intervals including loading/checkpointing; excludes epoch validation",
+  "comparison": "Overall recipe comparison; resolution, width, loss, augmentation and decoder differ; not an isolated ablation"
+}

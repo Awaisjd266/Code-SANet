@@ -1,0 +1,105 @@
+{
+  "generated_fixtures": true,
+  "cases": {
+    "identity": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "images": 1,
+      "iou": 0.5,
+      "lane_width": 30,
+      "image_size": [
+        590,
+        1640
+      ],
+      "evaluator": "CULane SCNN native",
+      "executable_sha256": "ca97338bed391763cdb4633e36bd2b5e7f48c4b3c9e161ab3fa9dd678a8e0666",
+      "image_list_sha256": "9c2e9af7983b43011fd63dcf0649ec6eb84357b430810f13feee0381b1a8b947",
+      "zero_denominator_policy": "zero",
+      "official_protocol": true
+    },
+    "shifted": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "images": 1,
+      "iou": 0.5,
+      "lane_width": 30,
+      "image_size": [
+        590,
+        1640
+      ],
+      "evaluator": "CULane SCNN native",
+      "executable_sha256": "ca97338bed391763cdb4633e36bd2b5e7f48c4b3c9e161ab3fa9dd678a8e0666",
+      "image_list_sha256": "9c2e9af7983b43011fd63dcf0649ec6eb84357b430810f13feee0381b1a8b947",
+      "zero_denominator_policy": "zero",
+      "official_protocol": true
+    },
+    "missing": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "images": 1,
+      "iou": 0.5,
+      "lane_width": 30,
+      "image_size": [
+        590,
+        1640
+      ],
+      "evaluator": "CULane SCNN native",
+      "executable_sha256": "ca97338bed391763cdb4633e36bd2b5e7f48c4b3c9e161ab3fa9dd678a8e0666",
+      "image_list_sha256": "9c2e9af7983b43011fd63dcf0649ec6eb84357b430810f13feee0381b1a8b947",
+      "zero_denominator_policy": "zero",
+      "official_protocol": true
+    },
+    "duplicate": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "images": 1,
+      "iou": 0.5,
+      "lane_width": 30,
+      "image_size": [
+        590,
+        1640
+      ],
+      "evaluator": "CULane SCNN native",
+      "executable_sha256": "ca97338bed391763cdb4633e36bd2b5e7f48c4b3c9e161ab3fa9dd678a8e0666",
+      "image_list_sha256": "9c2e9af7983b43011fd63dcf0649ec6eb84357b430810f13feee0381b1a8b947",
+      "zero_denominator_policy": "zero",
+      "official_protocol": true
+    },
+    "curved_identity": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "images": 1,
+      "iou": 0.5,
+      "lane_width": 30,
+      "image_size": [
+        590,
+        1640
+      ],
+      "evaluator": "CULane SCNN native",
+      "executable_sha256": "ca97338bed391763cdb4633e36bd2b5e7f48c4b3c9e161ab3fa9dd678a8e0666",
+      "image_list_sha256": "9c2e9af7983b43011fd63dcf0649ec6eb84357b430810f13feee0381b1a8b947",
+      "zero_denominator_policy": "zero",
+      "official_protocol": true
+    }
+  }
+}

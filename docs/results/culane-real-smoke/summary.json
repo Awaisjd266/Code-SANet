@@ -1,0 +1,10 @@
+{
+  "run_dir": "culane-real-smoke",
+  "completed_epochs": 1,
+  "optimizer_steps": 1,
+  "requested_epochs": 1,
+  "best_validation_pixel_f1": 0.04392764857881137,
+  "official_lane_metrics": "Not run",
+  "synthetic": false,
+  "smoke": true
+}

@@ -1,0 +1,63 @@
+# Full official split recipe. Proposed engineering settings, not manuscript-recovered values.
+seed: 42
+device: cuda
+cpu_threads: 4
+metric_3d: false
+image_size: [320, 800]
+segmentation_width: 3
+runs: ../runs
+data:
+  format: culane
+  root: ../data/culane
+  manifest: ../data/culane/manifest.jsonl
+  lists: {train: list/train.txt, val: list/val.txt, test: list/test.txt}
+augmentation: {photometric: true}
+model:
+  variant: plusplus
+  backbone: resnet34
+  initialization: imagenet1k_v1
+  width: 64
+  fpn_stride: 4
+  initial_lane_probability: 0.05
+  depth_bins: 8
+  depth_topk: 2
+  candidate_budget: 256
+  min_candidates: 32
+  use_ampm: true
+  use_era: true
+training:
+  epochs: 50
+  batch_size: 4
+  accumulation: 4
+  lr: 0.0003
+  weight_decay: 0.0001
+  warmup_steps: 500
+  clip_grad: 5.0
+  patience: 50
+  amp: false
+  deterministic_epoch_sampler: true
+  checkpoint_every_steps: 100
+  progress_every_steps: 10
+  num_workers: 2
+  validation_metric: official_lane_f1
+loss:
+  image_resolution: input
+  seg_positive_weight: 4.0
+  weights: {seg: 1.0, emb2d: 0.1}
+decoder:
+  mode: tracks
+  threshold: 0.5
+  min_y_fraction: 0.3
+  max_row_gap: 12
+  embedding_distance: 1.5
+  lateral_gate: 4.0
+  min_points: 8
+  min_span_fraction: 0.2
+  polynomial_degree: 2
+  max_lanes: 4
+official:
+  executable: ../tools/culane-evaluator/build/evaluate.exe
+  validation_list: ../data/culane/list/val.txt
+  test_list: ../data/culane/list/test.txt
+  scenario_lists: ../data/culane/list/test_split
+  threads: 4

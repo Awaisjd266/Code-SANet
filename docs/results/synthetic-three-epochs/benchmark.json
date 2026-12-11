@@ -1,0 +1,32 @@
+{
+  "median_ms": 13.466399992466904,
+  "p95_ms": 16.397725003480442,
+  "fps_from_median": 74.25889625730703,
+  "iterations": 30,
+  "warmup": 5,
+  "input_shape": [
+    1,
+    3,
+    64,
+    160
+  ],
+  "batch_size": 1,
+  "parameters": 39259,
+  "peak_cuda_bytes": null,
+  "cpu_peak_memory": "Not measured",
+  "flops": "Not measured",
+  "includes": "model only; camera-only path; excludes preprocessing and decoding",
+  "environment": {
+    "python": "3.12.0",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+    "physical_ram_bytes": 68458729472,
+    "torch": "2.15.0+cpu",
+    "cuda_build": null,
+    "cuda_available": false,
+    "cpu_threads": 2,
+    "gpu": null,
+    "scope": "offline research only"
+  },
+  "synthetic_checkpoint": true
+}

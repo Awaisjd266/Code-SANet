@@ -1,0 +1,7 @@
+{
+  "status": "Interrupted before held-out test evaluation",
+  "reason": "Training/validation indicated foreground collapse; preserve initial runs and change recipe using validation only",
+  "held_out_test_evaluations": 0,
+  "source_commit": "6e46bd4",
+  "next_recipe": "culane_balanced.yaml, ImageNet initialization, positive-class weight 20, 10 epochs"
+}

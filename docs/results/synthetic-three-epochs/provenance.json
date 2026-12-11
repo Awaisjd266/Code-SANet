@@ -1,0 +1,21 @@
+{
+  "environment": {
+    "python": "3.12.0",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+    "physical_ram_bytes": 68458729472,
+    "torch": "2.15.0+cpu",
+    "cuda_build": null,
+    "cuda_available": false,
+    "cpu_threads": 2,
+    "gpu": null,
+    "scope": "offline research only"
+  },
+  "git_commit": "f8abda496b6362b124e08d1b9db9ff57f74bb986",
+  "seed": 42,
+  "manifest_sha256": "f3df0148a4c5062edd0c817704113b208006cd688b87dfc30672b80082b775b8",
+  "smoke": false,
+  "synthetic": true,
+  "official_lane_metrics": "Not run",
+  "requested_epochs": 3
+}

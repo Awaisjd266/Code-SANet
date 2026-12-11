@@ -1,0 +1,28 @@
+{
+  "environment": {
+    "python": "3.12.0",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+    "physical_ram_bytes": 68458729472,
+    "torch": "2.15.0+cpu",
+    "cuda_build": null,
+    "cuda_available": false,
+    "cpu_threads": 4,
+    "gpu": null,
+    "scope": "offline research only"
+  },
+  "git_commit": "66b1835c74d2f6a3ffdb5e04a318bb3d4d5f1a5d",
+  "seed": 42,
+  "manifest_sha256": "0eb75f5215dc214f0264f79efa637bd6ee02d47068ed0bd32fdf5b0048a51389",
+  "smoke": false,
+  "synthetic": false,
+  "official_lane_metrics": "Not run",
+  "requested_epochs": 10,
+  "initialization": {
+    "mode": "imagenet1k_v1",
+    "weights": "ResNet34_Weights.IMAGENET1K_V1",
+    "source_url": "https://download.pytorch.org/models/resnet34-b627a593.pth",
+    "sha256": "b627a593bcbe140c234610266fe4f8ae95ea42fc881d091c9b6052e6b1d0590f",
+    "bytes": 87319819
+  }
+}
