@@ -63,3 +63,5 @@ python scripts/pilot_report.py
 ```
 
 Preparation refuses to overwrite an existing manifest. Orchestration preserves completed runs and rejects changed configuration/data. New experiments require new destinations or an explicitly documented recipe.
+
+A later [higher-resolution development check](results/culane-resolution-check/README.md) uses the native CULane lane evaluator on the same custom validation images. Its lane scores are separate from the pixel diagnostics in this report.

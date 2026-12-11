@@ -12,5 +12,10 @@
   "google_drive": "Quota exceeded; partial archives preserved",
   "baidu": "Saved origin permission or managed policy denies browser access despite authorization in chat",
   "expected_training_compute_days": 65.45753795345937,
-  "timing_scope": "Short synthetic resource profile; excludes validation, I/O and download"
+  "timing_scope": "Short synthetic resource profile; excludes validation, I/O and download",
+  "observed_development_training_images_per_second": 0.45410306742317524,
+  "projected_full_50_epoch_days_from_development": 113.26764533227238,
+  "development_result": "Ten epochs completed; custom validation only",
+  "corrected_annotation_archive_staged": true,
+  "corrected_annotation_archive_sha256": "c14287759e1a07b360de3543a2b6c9ed4d74a88e3d534b4fa8334d5be78cd22e"
 }

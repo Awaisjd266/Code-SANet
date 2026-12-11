@@ -122,3 +122,7 @@ existing **64 training / 16 validation** custom development split. It trains ten
 epochs, uses the native evaluator on that validation subset and leaves both test
 partitions unopened. Its results must be labeled development validation, never
 full CULane benchmark performance or an isolated architectural ablation.
+
+The completed check selected epoch 10 at lane F1 **0.361111** (TP 13, FP 2, FN 44). The previous application checkpoint scored zero on the same validation list. Recall is 22.8%. The recipe changes multiple settings and this comparison does not isolate their individual effects. [Measured results, native counts and curves](results/culane-resolution-check/README.md) contain provenance.
+
+Observed real development training intervals averaged 0.454 images/s, projecting approximately 113.3 days for 50 full training epochs before validation. This workload was slower than the initial short synthetic profile. Neither projection measures a completed full benchmark. Full training remains 0/50 epochs, blocked by dataset access.

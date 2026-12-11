@@ -109,7 +109,7 @@ def main():
         "",
         result["scope"] + ".",
         "",
-        "Ten completed epochs, seed 42, 160 optimizer steps. Both test partitions remained unopened for this check.",
+        "Ten completed epochs, seed 42, 160 optimizer steps. Neither test partition was evaluated in this check.",
         f"Selected checkpoint epoch: {epoch}; selection: maximum native lane F1 on these 16 validation images, fixed threshold .5.",
         "",
         "| Recipe | TP | FP | FN | Precision | Recall | Lane F1 |",

@@ -269,6 +269,9 @@ validation. [Setup artifacts](docs/results/culane-full-setup/status.json) record
 actual state. Proposed accuracy changes require measured lane-instance validation;
 they are not presented as a completed accuracy improvement.
 
+The completed [ten-epoch resolution check](docs/results/culane-resolution-check/README.md) improved native lane F1 from 0 to **0.361111** on the same 16 custom validation images (TP 13, FP 2, FN 44; selected epoch 10). Recall remains 22.8%. This is a development result. The full official benchmark remains untrained and unevaluated. Observed training intervals averaged 0.454 images/s, projecting about 113.3 days for the full 50-epoch training budget before validation; this is a small-workload projection, not a measured full-run duration. The application prefers this completed local selection when available.
+
+
 ## Offline application and exports
 
 ```powershell
