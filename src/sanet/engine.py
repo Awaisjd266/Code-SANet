@@ -21,6 +21,7 @@ from sanet.data import LaneDataset, collate, file_hash, read_manifest, validate
 from sanet.losses import compute_loss, image_supervision
 from sanet.metrics import pixel_counts, precision_recall_f1
 from sanet.models import SANet, initialize_backbone
+from sanet.sampling import EpochBatchSampler
 
 
 def doctor():
@@ -83,14 +84,17 @@ def get_data(cfg, split, shuffle=False, generator=None):
     if not report["ok"]:
         raise ValueError(f"Dataset validation failed: {report['errors'][:5]}")
     dataset = LaneDataset(records, root, cfg, split)
-    loader = DataLoader(
-        dataset,
-        batch_size=cfg["training"].get("batch_size", 2),
-        shuffle=shuffle,
-        generator=generator,
-        num_workers=0,
-        collate_fn=collate,
+    settings = cfg["training"]
+    kwargs = dict(
+        generator=generator, num_workers=settings.get("num_workers", 0), collate_fn=collate
     )
+    if shuffle and settings.get("deterministic_epoch_sampler", False):
+        kwargs["batch_sampler"] = EpochBatchSampler(
+            len(dataset), settings.get("batch_size", 2), cfg["seed"]
+        )
+    else:
+        kwargs.update(batch_size=settings.get("batch_size", 2), shuffle=shuffle)
+    loader = DataLoader(dataset, **kwargs)
     return loader, file_hash(manifest), report
 
 
@@ -198,6 +202,7 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
     train_loader, manifest_hash, data_report = get_data(cfg, "train", True, generator)
     val_loader, _, _ = get_data(cfg, "val")
     start, best, steps, bad_epochs = 0, -1.0, 0, 0
+    next_batch, partial_losses = 0, []
     model = SANet(cfg["model"]).to(device)
     initialization = (
         None
@@ -243,6 +248,8 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
             ("seed", 42),
             ("metric_3d", False),
             ("segmentation_width", 3),
+            ("augmentation", {}),
+            ("decoder", {}),
         ]:
             if previous["config"].get(key, default) != cfg.get(key, default):
                 raise ValueError(f"Resume rejected: {key} changed")
@@ -257,7 +264,10 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
         optimizer.load_state_dict(previous["optimizer"])
         scheduler.load_state_dict(previous["scheduler"])
         scaler.load_state_dict(previous["scaler"])
-        start, best, steps = previous["epoch"] + 1, previous["best"], previous["steps"]
+        start = previous["epoch"] + int(previous.get("epoch_complete", True))
+        best, steps = previous["best"], previous["steps"]
+        next_batch = previous.get("next_batch", 0)
+        partial_losses = previous.get("partial_losses", [])
         bad_epochs = previous.get("bad_epochs", 0)
         torch.set_rng_state(previous["rng"].cpu())
         generator.set_state(previous["loader_rng"].cpu())
@@ -266,10 +276,38 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
     history = []
     if (run_dir / "history.jsonl").exists():
         history = [json.loads(x) for x in (run_dir / "history.jsonl").read_text().splitlines()]
-    if resume and (len(history) != start or (history and history[-1]["steps"] != steps)):
+    if (
+        resume
+        and previous.get("epoch_complete", True)
+        and (len(history) != start or (history and history[-1]["steps"] != steps))
+    ):
         raise ValueError(
             "Resume rejected: history and checkpoint disagree; preserve and inspect run artifacts"
         )
+    if resume and not previous.get("epoch_complete", True):
+        if not isinstance(train_loader.batch_sampler, EpochBatchSampler):
+            raise ValueError("Mid-epoch resume requires deterministic_epoch_sampler")
+        if next_batch % accumulation and next_batch != batches:
+            raise ValueError("Checkpoint is not at an optimizer boundary")
+        if len(partial_losses) != next_batch:
+            raise ValueError("Checkpoint partial loss history is incomplete")
+        history = previous["history"]
+        if len(history) != start:
+            raise ValueError("Checkpoint completed epoch history is inconsistent")
+        # A crash can leave history one row ahead of its last atomic checkpoint.
+        (run_dir / "history.jsonl").write_text(
+            "".join(json.dumps(row) + "\n" for row in history), encoding="utf-8"
+        )
+    if resume and previous.get("is_best", False):
+        # Repair a crash between saving last.pt and its corresponding best.pt.
+        best_path = run_dir / "best.pt"
+        current_best = (
+            torch.load(best_path, map_location="cpu", weights_only=True)
+            if best_path.exists()
+            else {}
+        )
+        if current_best.get("steps", -1) < previous["steps"]:
+            save_checkpoint(best_path, previous)
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "resolved_config.yaml").write_text(yaml.safe_dump(cfg), encoding="utf-8")
     (run_dir / "data_validation.json").write_text(
@@ -282,7 +320,7 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
             stderr=subprocess.DEVNULL,
             text=True,
         ).strip()
-    except subprocess.CalledProcessError:
+    except (subprocess.CalledProcessError, FileNotFoundError):
         commit = "uncommitted"
     provenance = dict(
         environment=doctor(),
@@ -297,13 +335,56 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
     )
     (run_dir / "provenance.json").write_text(json.dumps(provenance, indent=2), encoding="utf-8")
     writer = SummaryWriter(str(run_dir / "tensorboard"))
+    selection = settings.get("validation_metric", "pixel_f1")
+    if selection not in ["pixel_f1", "official_lane_f1"]:
+        raise ValueError("Unknown validation metric")
+    if (
+        selection == "official_lane_f1"
+        and not resolve(cfg, cfg["official"]["executable"]).is_file()
+    ):
+        raise FileNotFoundError(
+            "Official validation evaluator is unavailable; refusing a pixel-score fallback"
+        )
+
+    def checkpoint(epoch, complete, index=0, losses=None):
+        return dict(
+            format_version=1,
+            config=cfg,
+            model=model.state_dict(),
+            optimizer=optimizer.state_dict(),
+            scheduler=scheduler.state_dict(),
+            scaler=scaler.state_dict(),
+            epoch=epoch,
+            epoch_complete=complete,
+            next_batch=0 if complete else index,
+            partial_losses=[] if complete else list(losses),
+            history=list(history),
+            best=best,
+            steps=steps,
+            bad_epochs=bad_epochs,
+            planned_epochs=epochs,
+            manifest_sha256=manifest_hash,
+            rng=torch.get_rng_state(),
+            loader_rng=generator.get_state(),
+            cuda_rng=torch.cuda.get_rng_state_all() if device.type == "cuda" else [],
+            synthetic=provenance["synthetic"],
+            smoke=smoke,
+            initialization=initialization,
+            source_commit=commit,
+        )
+
     try:
         for epoch in range(start, epochs):
+            if isinstance(train_loader.batch_sampler, EpochBatchSampler):
+                train_loader.batch_sampler.set_epoch(epoch, next_batch)
+            elif next_batch:
+                raise ValueError("Mid-epoch resume requires deterministic_epoch_sampler")
+            train_loader.dataset.epoch = epoch
             model.train()
             optimizer.zero_grad(set_to_none=True)
-            losses, began = [], time.perf_counter()
+            losses, began = list(partial_losses), time.perf_counter()
             learning_rate = optimizer.param_groups[0]["lr"]
-            for index, batch in enumerate(train_loader):
+            for index, batch in enumerate(train_loader, start=next_batch):
                 if index >= batches:
                     break
                 batch = move(batch, device)
@@ -330,8 +411,40 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
                     optimizer.zero_grad(set_to_none=True)
                     scheduler.step()
                     steps += 1
+                    interval = settings.get("checkpoint_every_steps", 0)
+                    if interval and steps % interval == 0:
+                        if not isinstance(train_loader.batch_sampler, EpochBatchSampler):
+                            raise ValueError(
+                                "Periodic checkpoints require deterministic_epoch_sampler"
+                            )
+                        save_checkpoint(
+                            run_dir / "last.pt", checkpoint(epoch, False, index + 1, losses)
+                        )
+                    if steps % settings.get("progress_every_steps", 25) == 0:
+                        from sanet.acquisition import atomic_json
+
+                        status = dict(
+                            state="training",
+                            epoch=epoch + 1,
+                            batch=index + 1,
+                            batches=batches,
+                            steps=steps,
+                            planned_epochs=epochs,
+                            train_loss=float(np.mean(losses[-50:])),
+                            updated_utc=datetime.now(timezone.utc).isoformat(),
+                        )
+                        atomic_json(run_dir / "progress.json", status)
+                        print(json.dumps(status), flush=True)
             validation = evaluate_loader(model, val_loader, cfg, device)
-            score = validation["pixel_diagnostic"]["f1"]
+            if selection == "official_lane_f1":
+                from sanet.validation import official_validation
+
+                validation["official"] = official_validation(
+                    model, val_loader, cfg, device, run_dir / "validation" / f"epoch_{epoch + 1:03}"
+                )
+                score = validation["official"]["f1"]
+            else:
+                score = validation["pixel_diagnostic"]["f1"]
             improved = score > best
             best = max(best, score)
             bad_epochs = 0 if improved else bad_epochs + 1
@@ -344,6 +457,13 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
                 seconds=time.perf_counter() - began,
                 **{f"val_pixel_{k}": v for k, v in validation["pixel_diagnostic"].items()},
             )
+            if selection == "official_lane_f1":
+                row.update(
+                    {
+                        f"val_lane_{key}": validation["official"][key]
+                        for key in ["tp", "fp", "fn", "precision", "recall", "f1"]
+                    }
+                )
             history.append(row)
             with (run_dir / "history.jsonl").open("a", encoding="utf-8") as stream:
                 stream.write(json.dumps(row, allow_nan=False) + "\n")
@@ -353,29 +473,12 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
                 output.writerows(history)
             for key, value in row.items():
                 writer.add_scalar(key, value, epoch + 1)
-            payload = dict(
-                format_version=1,
-                config=cfg,
-                model=model.state_dict(),
-                optimizer=optimizer.state_dict(),
-                scheduler=scheduler.state_dict(),
-                scaler=scaler.state_dict(),
-                epoch=epoch,
-                best=best,
-                steps=steps,
-                bad_epochs=bad_epochs,
-                planned_epochs=epochs,
-                manifest_sha256=manifest_hash,
-                rng=torch.get_rng_state(),
-                loader_rng=generator.get_state(),
-                cuda_rng=torch.cuda.get_rng_state_all() if device.type == "cuda" else [],
-                synthetic=provenance["synthetic"],
-                smoke=smoke,
-                initialization=initialization,
-            )
+            payload = checkpoint(epoch, True)
+            payload["is_best"] = improved
             save_checkpoint(run_dir / "last.pt", payload)
             if improved:
                 save_checkpoint(run_dir / "best.pt", payload)
+            next_batch, partial_losses = 0, []
             print(json.dumps(row), flush=True)
             if bad_epochs >= settings.get("patience", 10):
                 break
@@ -386,10 +489,13 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
         completed_epochs=len(history),
         optimizer_steps=steps,
         requested_epochs=epochs,
-        best_validation_pixel_f1=best,
-        official_lane_metrics="Not run",
+        selection_metric=selection,
+        best_validation_score=best,
+        official_lane_metrics="Validation only" if selection == "official_lane_f1" else "Not run",
         synthetic=provenance["synthetic"],
         smoke=smoke,
     )
+    if selection == "pixel_f1":
+        result["best_validation_pixel_f1"] = best
     (run_dir / "summary.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     return result

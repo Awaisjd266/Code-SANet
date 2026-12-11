@@ -10,6 +10,7 @@ import numpy as np
 import torch
 from PIL import Image, ImageDraw
 
+from sanet.decoding import decode_tracks
 from sanet.engine import device_for, load_checkpoint
 from sanet.geometry import check_calibration, resize_intrinsics
 
@@ -165,7 +166,12 @@ class Predictor:
             [None if points is None else torch.as_tensor(points).float().to(self.device)],
             metric_3d=calibration is not None,
         )
-        lanes_2d = decode_2d(pred, (image.height, image.width), threshold)
+        decoder = self.cfg.get("decoder", {})
+        lanes_2d = (
+            decode_tracks(pred, (image.height, image.width), threshold, decoder)
+            if decoder.get("mode") == "tracks"
+            else decode_2d(pred, (image.height, image.width), threshold)
+        )
         lanes_3d = decode_3d(pred, self.model.grid, threshold) if calibration else []
         if self.device.type == "cuda":
             torch.cuda.synchronize()

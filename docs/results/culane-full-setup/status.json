@@ -1,0 +1,16 @@
+{
+  "as_of": "2026-12-11",
+  "requested_epochs": 50,
+  "completed_full_benchmark_epochs": 0,
+  "full_benchmark_state": "blocked_dataset_access",
+  "official_test_evaluated": false,
+  "official_partitions": {
+    "train": 88880,
+    "val": 9675,
+    "test": 34680
+  },
+  "google_drive": "Quota exceeded; partial archives preserved",
+  "baidu": "Saved origin permission or managed policy denies browser access despite authorization in chat",
+  "expected_training_compute_days": 65.45753795345937,
+  "timing_scope": "Short synthetic resource profile; excludes validation, I/O and download"
+}

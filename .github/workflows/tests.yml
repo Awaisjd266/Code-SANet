@@ -12,3 +12,14 @@ jobs:
       - run: python -m pip install -e '.[app,dev]'
       - run: python -m ruff check .
       - run: python -m pytest -q
+      - name: Install native evaluator dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libopencv-dev ninja-build
+      - name: Build pinned authors' CULane evaluator and verify generated fixtures
+        run: |
+          git init ../SCNN
+          git -C ../SCNN fetch --depth 1 https://github.com/XingangPan/SCNN.git b9bf3b7bb27cf024ad0ce044833ea89459a1f2c9
+          git -C ../SCNN checkout --detach FETCH_HEAD
+          python scripts/build_culane_evaluator.py --scnn ../SCNN --opencv /usr/lib/x86_64-linux-gnu/cmake/opencv4 --output ../native-evaluator
+          python scripts/verify_culane_evaluator.py --executable ../native-evaluator/build/evaluate --output ../native-fixtures

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageEnhance
 from torch.utils.data import Dataset
 
 from sanet.geometry import BEVGrid, check_calibration, lidar_depth, project, resize_intrinsics
@@ -247,6 +247,7 @@ class LaneDataset(Dataset):
             raise ValueError(f"No samples in split={split}")
         self.root, self.cfg = Path(root), cfg
         self.hw = tuple(cfg.get("image_size", [320, 800]))
+        self.split, self.epoch = split, 0
         self.grid = BEVGrid(**cfg["model"].get("bev", {}))
 
     def __len__(self):
@@ -258,6 +259,13 @@ class LaneDataset(Dataset):
         original = (image.height, image.width)
         h, w = self.hw
         resized = image.resize((w, h), Image.Resampling.BILINEAR)
+        if self.split == "train" and self.cfg.get("augmentation", {}).get("photometric", False):
+            rng = np.random.default_rng(
+                np.random.SeedSequence([self.cfg.get("seed", 42), self.epoch, index])
+            )
+            resized = ImageEnhance.Brightness(resized).enhance(float(rng.uniform(0.7, 1.3)))
+            resized = ImageEnhance.Contrast(resized).enhance(float(rng.uniform(0.75, 1.25)))
+            resized = ImageEnhance.Color(resized).enhance(float(rng.uniform(0.7, 1.3)))
         array = np.array(resized).copy()
         tensor = torch.from_numpy(array).permute(2, 0, 1).float() / 255
         tensor = tensor - tensor.new_tensor([0.485, 0.456, 0.406])[:, None, None]

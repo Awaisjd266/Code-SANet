@@ -1,0 +1,12 @@
+[
+  {
+    "url": "https://github.com/brechtsanders/winlibs_mingw/releases/download/14.2.0posix-12.0.0-ucrt-r3/winlibs-x86_64-posix-seh-gcc-14.2.0-mingw-w64ucrt-12.0.0-r3.zip",
+    "bytes": 246962421,
+    "sha256": "88868d745b807f083a117ff69348d8bc021ad7389aa503379dbed1866efcaeb9"
+  },
+  {
+    "url": "https://codeload.github.com/opencv/opencv/zip/refs/tags/4.10.0",
+    "bytes": 99854285,
+    "sha256": "3810bca2b1d1c572912df0ac3888126341f3762dfd28e91068c805fb656d0e51"
+  }
+]

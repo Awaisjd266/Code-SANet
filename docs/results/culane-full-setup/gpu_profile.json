@@ -1,0 +1,55 @@
+{
+  "torch": "2.7.1+cu118",
+  "cuda": "11.8",
+  "gpu": "Quadro P620",
+  "capability": [
+    6,
+    1
+  ],
+  "input_size": [
+    320,
+    800
+  ],
+  "fpn_stride": 4,
+  "width": 64,
+  "results": [
+    {
+      "batch_size": 1,
+      "amp": false,
+      "median_step_seconds": 1.5355778000084683,
+      "images_per_second": 0.6512206675522955,
+      "peak_allocated_bytes": 553135104,
+      "peak_reserved_bytes": 618659840,
+      "finite_loss": true
+    },
+    {
+      "batch_size": 2,
+      "amp": false,
+      "median_step_seconds": 2.891973199992208,
+      "images_per_second": 0.6915693409625611,
+      "peak_allocated_bytes": 824028160,
+      "peak_reserved_bytes": 956301312,
+      "finite_loss": true
+    },
+    {
+      "batch_size": 4,
+      "amp": false,
+      "median_step_seconds": 5.090487199980998,
+      "images_per_second": 0.7857794043790015,
+      "peak_allocated_bytes": 1369797632,
+      "peak_reserved_bytes": 1604321280,
+      "finite_loss": true
+    },
+    {
+      "batch_size": 2,
+      "amp": true,
+      "median_step_seconds": 4.63489909999771,
+      "images_per_second": 0.4315088542059067,
+      "peak_allocated_bytes": 666469888,
+      "peak_reserved_bytes": 750780416,
+      "finite_loss": true
+    }
+  ],
+  "synthetic_resource_profile": true,
+  "benchmark_accuracy": false
+}

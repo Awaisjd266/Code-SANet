@@ -1,0 +1,24 @@
+{
+  "source": "https://github.com/XingangPan/SCNN",
+  "commit": "b9bf3b7bb27cf024ad0ce044833ea89459a1f2c9",
+  "original_sha256": {
+    "include/counter.hpp": "2e99a75e445bccb2a2900e3193452523325c36b0b400d47ed8ac19813cbd66c2",
+    "include/hungarianGraph.hpp": "c96b593704086b687eba2930baf1a1548b16502e91bf3c8b9d1e6ffbcd1a1ddd",
+    "include/lane_compare.hpp": "92ee84ed7a3881552e3323b9fcea523fb0d1d08d9fd761e7f1039901abedfeaa",
+    "include/spline.hpp": "c5fc1d56fb805aa629bcc4f24a57886efbc2aa42c382a0c42a040a59bd0e83ca",
+    "src/counter.cpp": "dfedb9c5ddd786c29fad0356491b916ce39c8598dc5d7158ce36e0e1d253aaca",
+    "src/evaluate.cpp": "e569003065cff730b52832a29c38922ff76d0d3081cf0af26b47089479f9d7cb",
+    "src/lane_compare.cpp": "69c4a6027fb8cfee5a1a2c43a57e25ed2d70086d6b23e2970db0c259d61357d7",
+    "src/spline.cpp": "16e0da720533ba5e13c658d5c7e25c0b4f7c60de709384b3eee0c3247227f44c"
+  },
+  "adaptation": "GUI disabled; scoring sources unchanged",
+  "adapted_evaluate_sha256": "7e14876be4c8592d183a3471b021b787acfe8d85aefddeb69f82c01b256e43ce",
+  "executable_sha256": "ca97338bed391763cdb4633e36bd2b5e7f48c4b3c9e161ab3fa9dd678a8e0666",
+  "runtime_sha256": {
+    "libstdc++-6.dll": "6d2dde2976c6fe06c1054c4ed358465a83f4708d03d904dc90254e4aad9d9947",
+    "libgcc_s_seh-1.dll": "a3a2a8202bdb8369f58d07374ab050e9e3955732f90bc88da46a29e80e172cc5",
+    "libgomp-1.dll": "4f286dab0c8d793746807fbd39b14b6b522de156c27f851011d0af84504b7a4d",
+    "libdl.dll": "e8a4b6237952aa89918c66bd9d7382d2d64bc09281315571bbb894cf329b8666",
+    "libwinpthread-1.dll": "3612f55e543d5b0b7881b6900dd3b2df889f02eaea844933b82771cdccdc51ab"
+  }
+}

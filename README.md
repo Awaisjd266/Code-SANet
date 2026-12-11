@@ -21,6 +21,7 @@ smoke checkpoints are unvalidated for real roads.
 - [Evaluation and benchmarking](#evaluation-and-benchmarking)
 - [Measured results and figures](#measured-results-and-figures)
 - [Real-image development pilot](#real-image-development-pilot)
+- [Full benchmark continuation](#full-benchmark-continuation)
 - [Offline application and exports](#offline-application-and-exports)
 - [Tests, troubleshooting and limitations](#tests-troubleshooting-and-limitations)
 - [Citations, license and contributions](#citations-license-and-contributions)
@@ -248,8 +249,25 @@ python scripts/pilot_report.py
 The fixed matrix contains three full-model seeds and matched seed-42 image-path
 ablations. The held-out development test is opened once after validation-only checkpoint
 selection, with threshold 0.5 fixed. The app selects that local checkpoint when present
-and labels it image-only and unvalidated for real roads. Official lane scoring and
-calibrated real 3D training remain separate unfinished work.
+and labels it image-only and unvalidated for real roads. Calibrated real 3D training
+remains unfinished.
+
+## Full benchmark continuation
+
+The [full benchmark report and commands](docs/full_benchmark.md) describe the new
+stride-four FPN, track decoder, deterministic augmentation, mid-epoch recovery,
+official validation selection and locked test evaluation pipeline.
+The authors' native CULane evaluator now builds locally and passes five generated
+fixtures. A separate CUDA 11.8 environment runs the P620 successfully; the full-size
+GPU execution smoke completed with finite loss.
+
+**2026-12-11 snapshot: full training 0/50 epochs; official test not evaluated.** Dataset acquisition is
+blocked by Google Drive quota and a saved browser policy denying the official
+Baidu mirror. Partial downloads are preserved. The measured resource profile
+projects about 65.5 days of training compute on this GPU, excluding loading and
+validation. [Setup artifacts](docs/results/culane-full-setup/status.json) record
+actual state. Proposed accuracy changes require measured lane-instance validation;
+they are not presented as a completed accuracy improvement.
 
 ## Offline application and exports
 

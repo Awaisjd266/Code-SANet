@@ -23,9 +23,12 @@ def conv(cin, cout, stride=1):
 
 
 class CameraEncoder(nn.Module):
-    def __init__(self, width, backbone):
+    def __init__(self, width, backbone, output_stride=8):
         super().__init__()
         self.tiny = backbone == "tiny"
+        self.output_stride = output_stride
+        if output_stride not in [4, 8]:
+            raise ValueError("FPN output_stride must be 4 or 8")
         if self.tiny:
             self.net = nn.Sequential(conv(3, width, 2), conv(width, width, 2))
         elif backbone == "resnet34":
@@ -34,7 +37,8 @@ class CameraEncoder(nn.Module):
             net = resnet34(weights=None)  # No silent weight downloads.
             self.stem = nn.Sequential(net.conv1, net.bn1, net.relu, net.maxpool, net.layer1)
             self.stages = nn.ModuleList([net.layer2, net.layer3, net.layer4])
-            self.lateral = nn.ModuleList([nn.Conv2d(c, width, 1) for c in [128, 256, 512]])
+            levels = [64, 128, 256, 512] if output_stride == 4 else [128, 256, 512]
+            self.lateral = nn.ModuleList([nn.Conv2d(c, width, 1) for c in levels])
             self.smooth = conv(width, width)
         else:
             raise ValueError("backbone must be tiny or resnet34")
@@ -43,7 +47,10 @@ class CameraEncoder(nn.Module):
         if self.tiny:
             return self.net(image)
         x, levels = self.stem(image), []
-        for stage, lat in zip(self.stages, self.lateral):
+        offset = int(self.output_stride == 4)
+        if offset:
+            levels.append(self.lateral[0](x))
+        for stage, lat in zip(self.stages, self.lateral[offset:]):
             x = stage(x)
             levels.append(lat(x))
         p = levels[-1]
@@ -279,10 +286,17 @@ class SANet(nn.Module):
         if channels % 4:
             raise ValueError("width must be divisible by 4")
         self.grid = BEVGrid(**cfg.get("bev", {}))
-        self.encoder = CameraEncoder(channels, cfg.get("backbone", "resnet34"))
+        self.encoder = CameraEncoder(
+            channels, cfg.get("backbone", "resnet34"), cfg.get("fpn_stride", 8)
+        )
         self.image_ampm = AMPM(channels)
         self.image_era = ERA(channels)
         self.seg = nn.Conv2d(channels, 1, 1)
+        if "initial_lane_probability" in cfg:
+            prior = float(cfg["initial_lane_probability"])
+            if not 0 < prior < 1:
+                raise ValueError("initial_lane_probability must be in (0,1)")
+            nn.init.constant_(self.seg.bias, math.log(prior / (1 - prior)))
         self.image_emb = nn.Conv2d(channels, 4, 1)
         self.sfm = SparseLift(channels, cfg, self.grid)
         self.points = PointEncoder(channels, self.grid)
