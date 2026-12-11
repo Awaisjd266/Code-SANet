@@ -1,0 +1,27 @@
+{
+  "as_of": "2026-12-11",
+  "cpu_pytest": {
+    "passed": 69,
+    "skipped": 1,
+    "skip_reason": "Optional CUDA test unavailable in CPU environment"
+  },
+  "gpu_pytest": {
+    "test": "test_optional_gpu_parity",
+    "passed": 1,
+    "torch": "2.7.1+cu118",
+    "device": "Quadro P620"
+  },
+  "native_evaluator": {
+    "generated_fixtures_passed": 5,
+    "windows_standalone": true,
+    "linux_github_checks_passed_at": "76dde943939a24499d6ef043e0bc9bff0e0097ea"
+  },
+  "clean_install": {
+    "network_disabled": true,
+    "module_imports": true,
+    "stride_four_forward": true
+  },
+  "ruff": "passed",
+  "publication_scan": "passed",
+  "full_benchmark_complete": false
+}

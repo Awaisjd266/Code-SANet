@@ -11,9 +11,10 @@ from sanet.acquisition import atomic_json
 from sanet.config import load_config
 from sanet.data import file_hash, read_manifest
 from sanet.engine import train
+from sanet.locking import run_lock
 
 
-def main():
+def run_check():
     project = Path(__file__).resolve().parents[1]
     root = project.parent
     run = root / "runs/culane-resolution-check"
@@ -51,6 +52,12 @@ def main():
     )
     atomic_json(run / "development_result.json", result)
     print(json.dumps(result), flush=True)
+
+
+def main():
+    run = Path(__file__).resolve().parents[2] / "runs/culane-resolution-check"
+    with run_lock(run):
+        run_check()
 
 
 if __name__ == "__main__":

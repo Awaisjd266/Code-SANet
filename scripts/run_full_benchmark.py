@@ -75,6 +75,18 @@ def run(cfg, run_dir):
                 raise ValueError(f"Completed training configuration differs: {key}")
         if checkpoint["manifest_sha256"] != file_hash(manifest):
             raise ValueError("Selected checkpoint manifest mismatch")
+        if checkpoint.get("evaluator_sha256", file_hash(executable)) != file_hash(executable):
+            raise ValueError("Selected checkpoint official evaluator changed")
+
+        def verified_loader(split):
+            loader, _, report = get_data(cfg, split)
+            if (
+                checkpoint.get("dataset_content_sha256", report["content_sha256"])
+                != report["content_sha256"]
+            ):
+                raise ValueError("Dataset content changed after training")
+            return loader
+
         selection_path = run_dir / "decoder_selection.json"
         if selection_path.exists():
             selection = json.loads(selection_path.read_text())
@@ -82,7 +94,7 @@ def run(cfg, run_dir):
                 raise ValueError("Locked decoder checkpoint changed")
         else:
             status("selecting_decoder_on_validation")
-            loader, _, _ = get_data(cfg, "val")
+            loader = verified_loader("val")
             thresholds = [0.35, 0.5, 0.65]
             paths = {
                 t: run_dir / "threshold_selection" / str(t) / "predictions" for t in thresholds
@@ -120,7 +132,7 @@ def run(cfg, run_dir):
                 checkpoint_epoch=selection["checkpoint_epoch"],
                 threshold=selection["threshold"],
             )
-            loader, _, _ = get_data(cfg, "test")
+            loader = verified_loader("test")
             predictions = test_dir / "predictions"
             # Interruption can repeat export for this same locked model, never retune it.
             export_loader(
@@ -132,6 +144,7 @@ def run(cfg, run_dir):
                 selection=selection,
                 counts=counts,
                 manifest_sha256=file_hash(manifest),
+                dataset_content_sha256=checkpoint.get("dataset_content_sha256"),
                 requested_epochs=cfg["training"]["epochs"],
                 completed_epochs=summary["completed_epochs"],
                 official_test={},
@@ -192,6 +205,29 @@ def publish(project, run_dir, result):
     atomic_json(destination / "benchmark.json", result)
     history = Path(run_dir) / "history.jsonl"
     (destination / "history.jsonl").write_bytes(history.read_bytes())
+    table = [
+        "# Completed full CULane benchmark",
+        "",
+        f"Requested/completed epochs: {result['requested_epochs']}/{result['completed_epochs']}. Scores below use the official test partition.",
+        f"Checkpoint SHA256: `{result['checkpoint_sha256']}`. Threshold selected on validation only: {result['threshold']}.",
+        "",
+        "| Test IoU | TP | FP | FN | Precision | Recall | F1 |",
+        "|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for iou, item in result["official_test"].items():
+        table.append(
+            f"| {iou} | {item['tp']} | {item['fp']} | {item['fn']} | {item['precision']:.6f} | {item['recall']:.6f} | {item['f1']:.6f} |"
+        )
+    table += ["", "| Scenario | TP | FP | FN | Lane F1 |", "|---|---:|---:|---:|---:|"]
+    for name, item in result["scenarios"].items():
+        score = f"{item['f1']:.6f}" if item["tp"] + item["fn"] else "N/A (no annotated lanes)"
+        table.append(f"| {name} | {item['tp']} | {item['fp']} | {item['fn']} | {score} |")
+    table += [
+        "",
+        "Scores are fractions in [0,1], aggregated from counts. For scenarios without annotated lanes, false-positive counts are the relevant measurement.",
+        "Full machine-readable provenance and metrics: [benchmark.json](benchmark.json). Epoch measurements: [history.jsonl](history.jsonl).",
+    ]
+    (destination / "README.md").write_text("\n".join(table) + "\n", encoding="utf-8", newline="\n")
     subprocess.run([sys.executable, "scripts/review_publication.py"], cwd=project, check=True)
     subprocess.run(
         [
@@ -200,6 +236,7 @@ def publish(project, run_dir, result):
             "--",
             "docs/results/culane-full/benchmark.json",
             "docs/results/culane-full/history.jsonl",
+            "docs/results/culane-full/README.md",
         ],
         cwd=project,
         check=True,

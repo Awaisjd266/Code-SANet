@@ -15,13 +15,19 @@ st.set_page_config(page_title="SA-Net lane perception", layout="wide")
 st.title("SA-Net lane perception")
 st.caption("Offline research and recorded-data evaluation. Predictions do not control a vehicle.")
 default_checkpoint = "../runs/synthetic-smoke/best.pt"
-selection_path = Path("../runs/culane-pilot-balanced/selected.json")
-if selection_path.is_file():
+selection_paths = [
+    Path("../runs/culane-resolution-check/selected.json"),
+    Path("../runs/culane-pilot-balanced/selected.json"),
+]
+for selection_path in selection_paths:
+    if not selection_path.is_file():
+        continue
     try:
         selected = json.loads(selection_path.read_text(encoding="utf-8"))
         candidate = selection_path.parent / selected["checkpoint"]
         if candidate.is_file():
             default_checkpoint = str(candidate)
+            break
     except (OSError, ValueError, KeyError):
         st.sidebar.warning("Could not read the local development-checkpoint selection")
 checkpoint = st.sidebar.text_input("Local checkpoint", default_checkpoint)

@@ -16,6 +16,7 @@ import yaml
 from torch.utils.data import DataLoader
 from torch.utils.tensorboard import SummaryWriter
 
+from sanet.acquisition import atomic_json
 from sanet.config import resolve
 from sanet.data import LaneDataset, collate, file_hash, read_manifest, validate
 from sanet.losses import compute_loss, image_supervision
@@ -215,6 +216,11 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
         lr=settings.get("lr", 3e-4),
         weight_decay=settings.get("weight_decay", 1e-4),
     )
+    evaluator_hash = (
+        file_hash(resolve(cfg, cfg["official"]["executable"]))
+        if settings.get("validation_metric") == "official_lane_f1"
+        else None
+    )
     accumulation = max(1, settings.get("accumulation", 1))
     batches = min(1, len(train_loader)) if smoke else len(train_loader)
     per_epoch = math.ceil(batches / accumulation)
@@ -235,6 +241,13 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
         initialization = previous.get("initialization", {"mode": "random"})
         if previous["manifest_sha256"] != manifest_hash:
             raise ValueError("Resume rejected: dataset manifest changed")
+        if previous.get("evaluator_sha256", evaluator_hash) != evaluator_hash:
+            raise ValueError("Resume rejected: official evaluator executable changed")
+        if (
+            previous.get("dataset_content_sha256", data_report["content_sha256"])
+            != data_report["content_sha256"]
+        ):
+            raise ValueError("Resume rejected: image/LiDAR content changed")
         if previous["config"]["model"] != cfg["model"]:
             raise ValueError("Resume rejected: architecture configuration changed")
         if previous["planned_epochs"] != epochs:
@@ -327,6 +340,8 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
         git_commit=commit,
         seed=cfg["seed"],
         manifest_sha256=manifest_hash,
+        dataset_content_sha256=data_report["content_sha256"],
+        evaluator_sha256=evaluator_hash,
         smoke=smoke,
         synthetic=all(r["metadata"].get("synthetic", False) for r in train_loader.dataset.records),
         official_lane_metrics="Not run",
@@ -364,6 +379,8 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
             bad_epochs=bad_epochs,
             planned_epochs=epochs,
             manifest_sha256=manifest_hash,
+            dataset_content_sha256=data_report["content_sha256"],
+            evaluator_sha256=evaluator_hash,
             rng=torch.get_rng_state(),
             loader_rng=generator.get_state(),
             cuda_rng=torch.cuda.get_rng_state_all() if device.type == "cuda" else [],
@@ -421,8 +438,6 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
                             run_dir / "last.pt", checkpoint(epoch, False, index + 1, losses)
                         )
                     if steps % settings.get("progress_every_steps", 25) == 0:
-                        from sanet.acquisition import atomic_json
-
                         status = dict(
                             state="training",
                             epoch=epoch + 1,
@@ -435,6 +450,16 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
                         )
                         atomic_json(run_dir / "progress.json", status)
                         print(json.dumps(status), flush=True)
+            atomic_json(
+                run_dir / "progress.json",
+                dict(
+                    state="validating",
+                    epoch=epoch + 1,
+                    steps=steps,
+                    planned_epochs=epochs,
+                    updated_utc=datetime.now(timezone.utc).isoformat(),
+                ),
+            )
             validation = evaluate_loader(model, val_loader, cfg, device)
             if selection == "official_lane_f1":
                 from sanet.validation import official_validation
@@ -497,5 +522,15 @@ def train(cfg, epochs=None, smoke=False, resume=None, run_dir=None):
     )
     if selection == "pixel_f1":
         result["best_validation_pixel_f1"] = best
+    atomic_json(
+        run_dir / "progress.json",
+        dict(
+            state="training_finished",
+            completed_epochs=len(history),
+            requested_epochs=epochs,
+            steps=steps,
+            updated_utc=datetime.now(timezone.utc).isoformat(),
+        ),
+    )
     (run_dir / "summary.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     return result

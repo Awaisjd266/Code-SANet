@@ -68,9 +68,10 @@ def evaluate_culane(
         raw_path.as_posix(),
     ]
     env = dict(os.environ, OMP_NUM_THREADS=str(threads))
-    completed = subprocess.run(command, capture_output=True, text=True, check=True, env=env)
+    completed = subprocess.run(command, capture_output=True, text=True, check=False, env=env)
     (output / "stdout.txt").write_text(completed.stdout, encoding="utf-8")
     (output / "stderr.txt").write_text(completed.stderr, encoding="utf-8")
+    completed.check_returncode()
     raw = raw_path.read_text()
     match = re.search(r"tp:\s*(\d+)\s+fp:\s*(\d+)\s+fn:\s*(\d+)", raw)
     if not match:

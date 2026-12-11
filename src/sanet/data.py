@@ -141,6 +141,7 @@ def prepare_openlane(root, annotation_dir):
 
 def validate(records, root, require_3d=False):
     errors, warnings, ids, images, sequences = [], [], {}, {}, {}
+    content_digest = hashlib.sha256()
     counts = {s: 0 for s in ["train", "val", "test"]}
     for index, record in enumerate(records):
         prefix = record.get("id", str(index))
@@ -187,6 +188,17 @@ def validate(records, root, require_3d=False):
                     raise ValueError("Invalid point cloud; expected finite Nx4 .npy")
                 if not record.get("synchronized", False):
                     raise ValueError("LiDAR requires explicit synchronized=true")
+            content_digest.update(
+                json.dumps(
+                    [
+                        record["id"],
+                        digest,
+                        file_hash(root / record["lidar"]) if record.get("lidar") else None,
+                    ],
+                    separators=(",", ":"),
+                ).encode("utf-8")
+                + b"\n"
+            )
             sequences.setdefault(record["sequence"], set()).add(record["split"])
             counts[record["split"]] += 1
         except (KeyError, ValueError, OSError, RuntimeError) as exc:
@@ -207,6 +219,7 @@ def validate(records, root, require_3d=False):
         "errors": errors,
         "warnings": warnings,
         "ok": not errors,
+        "content_sha256": content_digest.hexdigest(),
     }
 
 

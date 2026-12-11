@@ -78,10 +78,20 @@ verified temporary image archives to conserve disk. A quota denial stops acquisi
 ```powershell
 .\scripts\setup_gpu.ps1
 python scripts/download_culane_full.py --root ../data/culane
+# For archives manually obtained from the official Baidu or Google mirror:
+python scripts/import_culane_archives.py --archives ../data/culane/downloads
 .\scripts\train_full.ps1 -Background -PublishResults
 # Optional Google acquisition before training:
 .\scripts\train_full.ps1 -Download -Background -PublishResults
 ```
+
+The manual importer recognizes both Baidu `driver_23_30frame_part1/part2` archives.
+It records observed SHA256/size and verifies complete gzip streams; authors' mirror
+archives can be packaged differently. `--strict-google-sizes` requires exact Google
+inventory sizes. Inputs are preserved by default. To conserve disk, the explicit
+`--remove-verified-archives` option removes each verified image archive after its
+contents are extracted and a completion record is saved. The initial free space
+does not accommodate keeping every archive plus every extracted image indefinitely.
 
 `train_full.ps1` uses the separate `../gpu-venv` environment. Do not run the
 full recipe with the CPU environment. It is an explicit long-running process;
@@ -94,6 +104,8 @@ Inspect `../runs/culane-full-seed42/pipeline_status.json`, `progress.json`,
 `history.jsonl`, `stdout.log` and `stderr.log`. Checkpoints include optimizer,
 scheduler, scaler, sampler position, losses, RNG state and completed history.
 They are written atomically every 100 optimizer steps and at each epoch end.
+A content digest binds image/LiDAR bytes as well as the manifest; resuming rejects
+changed data and a changed official evaluator executable.
 A process lock prevents concurrent writers. Generated-data regression tests require
 mid-epoch resume to match uninterrupted model tensors exactly.
 

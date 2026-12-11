@@ -37,7 +37,11 @@ def report(run_dir):
     lines = [
         f"# {label}: {run_dir.name}",
         "",
-        "Official lane metrics: **Not run**.",
+        (
+            "Native lane-instance validation scores are recorded below. Official test results are separate."
+            if history and "val_lane_f1" in history[0]
+            else "Official lane metrics: **Not run**."
+        ),
         "",
         "| Epoch | Train loss | Validation loss | Pixel P | Pixel R | Pixel F1 |",
         "|---:|---:|---:|---:|---:|---:|",
@@ -48,6 +52,19 @@ def report(run_dir):
             f"{r['val_pixel_precision']:.6f} | {r['val_pixel_recall']:.6f} | "
             f"{r['val_pixel_f1']:.6f} |"
         )
+    if history and "val_lane_f1" in history[0]:
+        lines += [
+            "",
+            "Native validation scores require the run's partition/scope information; custom splits are not official benchmarks.",
+            "",
+            "| Epoch | Lane TP | Lane FP | Lane FN | Lane P | Lane R | Lane F1 |",
+            "|---:|---:|---:|---:|---:|---:|---:|",
+        ]
+        for row in history:
+            lines.append(
+                f"| {row['epoch']} | {row['val_lane_tp']} | {row['val_lane_fp']} | {row['val_lane_fn']} | "
+                f"{row['val_lane_precision']:.6f} | {row['val_lane_recall']:.6f} | {row['val_lane_f1']:.6f} |"
+            )
     lines += [
         "",
         "![Recorded curves](curves.png)",

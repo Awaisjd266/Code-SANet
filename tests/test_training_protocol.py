@@ -151,3 +151,50 @@ def test_pretrained_checkpoint_reload_is_offline(model_cfg, tmp_path, monkeypatc
     monkeypatch.setattr(torch.hub, "load_state_dict_from_url", no_network)
     restored, _ = engine.load_checkpoint(path)
     torch.testing.assert_close(restored.encoder.stem[0].weight, model.encoder.stem[0].weight)
+
+
+def test_resume_repairs_interrupted_best_checkpoint(fixture_data, tmp_path, monkeypatch):
+    cfg = training_config(fixture_data)
+    run = tmp_path / "interrupted_best"
+    save = engine.save_checkpoint
+
+    def stop_after_last(path, payload):
+        save(path, payload)
+        if path.name == "last.pt" and payload.get("epoch_complete") and payload["epoch"] == 0:
+            raise RuntimeError("simulated interruption before best checkpoint")
+
+    monkeypatch.setattr(engine, "save_checkpoint", stop_after_last)
+    with pytest.raises(RuntimeError, match="simulated"):
+        engine.train(cfg, run_dir=run)
+    assert not (run / "best.pt").exists()
+    monkeypatch.setattr(engine, "save_checkpoint", save)
+    engine.train(cfg, resume=run / "last.pt")
+    _, best = engine.load_checkpoint(run / "best.pt")
+    _, last = engine.load_checkpoint(run / "last.pt")
+    assert best["best"] == last["best"]
+
+
+def test_resume_rejects_changed_image_bytes(fixture_data, tmp_path, monkeypatch):
+    from PIL import Image
+
+    cfg = training_config(fixture_data)
+    root, records, _, _ = fixture_data
+    run = tmp_path / "image_changed"
+    save = engine.save_checkpoint
+
+    def stop(path, payload):
+        save(path, payload)
+        if path.name == "best.pt":
+            raise RuntimeError("simulated interruption")
+
+    monkeypatch.setattr(engine, "save_checkpoint", stop)
+    with pytest.raises(RuntimeError, match="simulated"):
+        engine.train(cfg, run_dir=run)
+    monkeypatch.setattr(engine, "save_checkpoint", save)
+    image_path = root / records[0]["image"]
+    with Image.open(image_path) as image:
+        changed = image.copy()
+    changed.putpixel((0, 0), (255, 0, 0))
+    changed.save(image_path)
+    with pytest.raises(ValueError, match="image/LiDAR content changed"):
+        engine.train(cfg, resume=run / "last.pt")
